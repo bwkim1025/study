@@ -195,11 +195,14 @@ def check_briefings() -> None:
 
 
 # 2026-11-25부터: 과목당 한 항목(paper 또는 review), 중요도 점수 블록 필수.
-# 2026-11-26~2026-12-14 회차만 EDITORIAL-PRINCIPLES.md §3.1: 그 날짜·과목 대기열의
+# 2026-11-26~2026-12-16 회차만 EDITORIAL-PRINCIPLES.md §3.1: 그 날짜·과목 대기열의
 # 시험이고 헤드라인이 "(다시 정리)"로 끝나는 paper를 두 번째 항목으로 허용.
+# Day 2·3 날짜(2026-11-30~2026-12-16)는 병우님 2026-11-26 20:28 확정 21편이고,
+# 회의실 2026-11-28 오류 수정 통과로 넣었다. 한 회차 최대 2편(서로 다른 과목).
 ONE_ITEM_FROM = date(2026, 11, 25)
 REWRITE_FROM = date(2026, 11, 26)
-REWRITE_UNTIL = date(2026, 12, 14)
+REWRITE_UNTIL = date(2026, 12, 16)
+REWRITE_DAY23_MAX = 2
 REWRITE_MARK = "(다시 정리)"
 DAY_SPECIALTIES = {
     1: ["NEPHROLOGY", "ENDOCRINOLOGY", "CARDIOLOGY"],
@@ -252,6 +255,46 @@ REWRITE_QUEUE: dict[date, dict[str, tuple[tuple[str, ...], ...]]] = {
     date(2026, 12, 11): {"NEPHROLOGY": _trial("ALIGN")},
     date(2026, 12, 14): {"NEPHROLOGY": _trial("VISIONARY")},
 }
+
+
+def _any(*names: str) -> tuple[tuple[str, ...], ...]:
+    """여러 시험명 중 하나가 단어로 있으면 통과."""
+    return tuple(_trial(n)[0] for n in names)
+
+
+# Day 2·3 (다시 정리) 확정 21편(회의실 2026-11-26 제안, 병우님 2026-11-26 20:28 확정).
+# 하루 2편을 서로 다른 과목으로 순서대로 싣는다. 순서는 작성 지시가 정하고, 이 검사는
+# 그 날짜·과목에 이 목록의 시험만 허용한다. 같은 시험을 두 번 재정리하면 거절한다.
+DAY23_REWRITE_POOL: dict[str, tuple[tuple[str, ...], ...]] = {
+    "INFECTIOUS": _any("BALANCE", "SNAP")
+    + ((r"포스포마이신|(?i:fosfomycin)",),),
+    "PULMONOLOGY": _any("MATINEE", "BATURA", "ASPEN"),
+    "GASTROENTEROLOGY": _any("ESSENCE", "RESOLVE") + ((r"EPoS[ -]?II(?![A-Za-z0-9])",),),
+    "FAMILY": _any("SINGLE-AF", "SUMMIT")
+    + ((r"칼슘|(?i:calcium)", r"비타민\s?D|(?i:vitamin\s?D)"),),
+    "RHEUMATOLOGY": _any("REGENCY", "REPLENISH") + ((r"GO TEST",),),
+    "PSYCHIATRY": (
+        (r"우울|(?i:depress)", r"항정신병|(?i:antipsychotic)"),
+        (r"에스케타민|(?i:esketamine)",),
+        (r"클로자핀|(?i:clozapine)",),
+    ),
+    "GERIATRICS": ((r"Prepare for Kidney Care|PREPARE",),) + _any("STAREE", "STREAM"),
+}
+DAY23_REWRITE_DATES: dict[date, int] = {
+    date(2026, 11, 30): 2,
+    date(2026, 12, 3): 2,
+    date(2026, 12, 6): 2,
+    date(2026, 12, 9): 2,
+    date(2026, 12, 12): 2,
+    date(2026, 12, 1): 3,
+    date(2026, 12, 4): 3,
+    date(2026, 12, 7): 3,
+    date(2026, 12, 10): 3,
+    date(2026, 12, 13): 3,
+    date(2026, 12, 16): 3,
+}
+for _on, _day in DAY23_REWRITE_DATES.items():
+    REWRITE_QUEUE[_on] = {s: DAY23_REWRITE_POOL[s] for s in DAY_SPECIALTIES[_day]}
 
 
 def heading_date(text: str) -> date | None:
@@ -342,12 +385,39 @@ def one_item_problems(text: str, day: int, on: date | None = None) -> list[str]:
                     problems.append(f"{spec}: 두 번째 항목 헤드라인은 '(다시 정리)'로 끝나야 함")
                 elif queued is None or not rewrite_matches(headline, queued):
                     problems.append(f"{spec}: 두 번째 항목이 이 날짜 §3.1 대기열 시험이 아님")
+    if on in DAY23_REWRITE_DATES:
+        rewrites = sum(1 for _, body in specs if len(re.split(r"(?m)^### ", body)[1:]) == 2)
+        if rewrites > REWRITE_DAY23_MAX:
+            problems.append(f"Day 2·3 다시 정리 {rewrites}편(하루 최대 {REWRITE_DAY23_MAX}편)")
     for need in ("SELF_CHECK", "RECALL_CARD", "AUTHOR"):
         if need not in others:
             problems.append(f"'## {need}' 없음")
     if len(re.findall(r"(?m)^### Q\d+\.", text)) != 3:
         problems.append("SELF_CHECK 문항이 3개가 아님")
     return problems
+
+
+def day23_rewrite_keys(text: str, on: date) -> list[tuple[str, int]]:
+    """Day 2·3 대기열 날짜 회차의 (다시 정리) 칸이 확정 목록의 몇 번째 시험인지 돌려준다."""
+    if on not in DAY23_REWRITE_DATES:
+        return []
+    keys: list[tuple[str, int]] = []
+    for sec in re.split(r"(?m)^## ", text)[1:]:
+        name, _, body = sec.partition("\n")
+        m = re.match(r"SPECIALTY[_ ](\S+)", name.strip())
+        if not m or m.group(1) not in DAY23_REWRITE_POOL:
+            continue
+        items = re.split(r"(?m)^### ", body)[1:]
+        if len(items) != 2:
+            continue
+        hm = re.match(r"(paper|review)\s*[:：]\s*(.+)", items[1].partition("\n")[0].strip())
+        if not hm or not is_rewrite_headline(hm.group(2)):
+            continue
+        for idx, alt in enumerate(DAY23_REWRITE_POOL[m.group(1)]):
+            if all(re.search(pat, hm.group(2)) for pat in alt):
+                keys.append((m.group(1), idx))
+                break
+    return keys
 
 
 def check_one_item_format() -> None:
@@ -362,15 +432,22 @@ def check_one_item_format() -> None:
         else:
             ok("BRIEFING-TEMPLATE: Day 3 과목당 1항목 형식 통과")
     checked = 0
+    seen_day23: dict[tuple[str, int], str] = {}
     for path in sorted((ROOT / "briefings").glob("*.md")):
         m = BRIEFING_PAT.match(path.name)
         if not m or date.fromisoformat(m.group(1)) < ONE_ITEM_FROM:
             continue
         checked += 1
         on = date.fromisoformat(m.group(1))
-        probs = one_item_problems(path.read_text(encoding="utf-8"), int(m.group(2)), on)
+        body_text = path.read_text(encoding="utf-8")
+        probs = one_item_problems(body_text, int(m.group(2)), on)
         if probs:
             bad(f"{path.name} 과목당 항목 형식: " + "; ".join(probs[:6]))
+        for key in day23_rewrite_keys(body_text, on):
+            if key in seen_day23:
+                bad(f"{path.name}: Day 2·3 다시 정리 시험이 {seen_day23[key]}에 이미 실림 ({key[0]})")
+            else:
+                seen_day23[key] = path.name
     if checked:
         ok(f"one-item format checked on {checked} briefing(s) from {ONE_ITEM_FROM}")
     else:
@@ -554,7 +631,93 @@ def check_rewrite_examples() -> None:
             ("GASTROENTEROLOGY", [new_e]),
         ],
     )
-    _expect_has("예시: Day 2 회차는 재정리 칸 없음", day2, 2, date(2026, 11, 27), "정확히 1개여야 함")
+    _expect_has("예시: 2026-11-27 Day 2는 대기열 날짜가 아님", day2, 2, date(2026, 11, 27), "정확히 1개여야 함")
+    nov30 = date(2026, 11, 30)
+
+    def _day2(on: date, inf: list, pul: list, gi: list) -> str:
+        return _sample_edition(
+            on, 2, [("INFECTIOUS", inf), ("PULMONOLOGY", pul), ("GASTROENTEROLOGY", gi)]
+        )
+
+    new_i = ("paper", "신규 감염 논문 (CID 2026-11)")
+    new_p = ("paper", "신규 호흡기 논문 (AJRCCM 2026-11)")
+    new_g = ("review", "급성 췌장염 — 성인 수액")
+    _expect_ok(
+        "예시 2026-11-30 Day 2: BALANCE·MATINEE (다시 정리) 통과",
+        _day2(
+            nov30,
+            [new_i, ("paper", "BALANCE, 혈류감염 7일 대 14일 (NEJM 2025) (다시 정리)")],
+            [new_p, ("paper", "MATINEE, 호산구 COPD 메폴리주맙 (NEJM 2025) (다시 정리)")],
+            [new_g],
+        ),
+        2,
+        nov30,
+    )
+    _expect_has(
+        "예시 2026-11-30: 다른 과목 시험은 거절",
+        _day2(nov30, [new_i], [new_p, ("paper", "BALANCE (다시 정리)")], [new_g]),
+        2,
+        nov30,
+        "대기열 시험이 아님",
+    )
+    _expect_has(
+        "예시 2026-11-30: SNaPP는 SNAP 대기열이 아님",
+        _day2(nov30, [new_i, ("paper", "SNaPP (다시 정리)")], [new_p], [new_g]),
+        2,
+        nov30,
+        "대기열 시험이 아님",
+    )
+    _expect_has(
+        "예시 2026-11-30: Day 1 시험은 거절",
+        _day2(nov30, [new_i, ("paper", "EMPA-KIDNEY (다시 정리)")], [new_p], [new_g]),
+        2,
+        nov30,
+        "대기열 시험이 아님",
+    )
+    _expect_has(
+        "예시 2026-11-30: Day 2·3 다시 정리 3편은 거절",
+        _day2(
+            nov30,
+            [new_i, ("paper", "BALANCE (다시 정리)")],
+            [new_p, ("paper", "MATINEE (다시 정리)")],
+            [new_g, ("paper", "ESSENCE (다시 정리)")],
+        ),
+        2,
+        nov30,
+        "하루 최대",
+    )
+    dec1 = date(2026, 12, 1)
+    _expect_ok(
+        "예시 2026-12-01 Day 3: Prepare for Kidney Care·REGENCY (다시 정리) 통과",
+        _sample_edition(
+            dec1,
+            3,
+            [
+                ("FAMILY", [("paper", "신규 가정의학 논문 (AFP 2026-11)")]),
+                ("RHEUMATOLOGY", [("paper", "신규 류마티스 논문 (ARD 2026-11)"), ("paper", "REGENCY, 루푸스신염 오비누투주맙 (NEJM 2025) (다시 정리)")]),
+                ("PSYCHIATRY", [("paper", "신규 정신과 논문 (JAMA Psychiatry 2026-11)")]),
+                ("GERIATRICS", [("paper", "신규 노년 논문 (JAGS 2026-11)"), ("paper", "Prepare for Kidney Care, 고령 신부전 보존적 관리 (Lancet 2026) (다시 정리)")]),
+            ],
+        ),
+        3,
+        dec1,
+    )
+    _expect_has(
+        "예시 2026-12-01: Day 2 시험은 Day 3에서 거절",
+        _sample_edition(
+            dec1,
+            3,
+            [
+                ("FAMILY", [("paper", "신규 가정의학 논문"), ("paper", "BALANCE (다시 정리)")]),
+                ("RHEUMATOLOGY", [("paper", "신규 류마티스 논문")]),
+                ("PSYCHIATRY", [("paper", "신규 정신과 논문")]),
+                ("GERIATRICS", [("paper", "신규 노년 논문")]),
+            ],
+        ),
+        3,
+        dec1,
+        "대기열 시험이 아님",
+    )
     _expect_has(
         "예시: FLOWPROMOTE는 FLOW 대기열이 아님",
         _day1(
@@ -603,7 +766,7 @@ def check_rewrite_examples() -> None:
         "정확히 1개여야 함",
     )
     _expect_has(
-        "예시: 2026-12-15 이후는 과목당 1항목",
+        "예시: 2026-12-17은 과목당 1항목",
         _day1(date(2026, 12, 17), [new_n, ("paper", "VISIONARY (다시 정리)")], [new_e], [new_c]),
         1,
         date(2026, 12, 17),
