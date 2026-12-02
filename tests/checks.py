@@ -197,7 +197,8 @@ def check_briefings() -> None:
 # 2026-11-25부터: 과목당 한 항목(paper 또는 review), 중요도 점수 블록 필수.
 # 2026-11-26~2026-12-16 회차만 EDITORIAL-PRINCIPLES.md §3.1: 그 날짜·과목 대기열의
 # 시험이고 헤드라인이 "(다시 정리)"로 끝나는 paper를 두 번째 항목으로 허용.
-# Day 2·3 날짜(2026-11-30~2026-12-16)는 병우님 2026-11-26 20:28 확정 21편이고,
+# Day 2·3 날짜(2026-11-30~2026-12-16)는 병우님 2026-11-26 20:28 확정 21편에서
+# SNAP(세파졸린)을 병우님 2026-12-03 08:56 직접 제외해 20편이고,
 # 회의실 2026-11-28 오류 수정 통과로 넣었다. 한 회차 최대 2편(서로 다른 과목).
 ONE_ITEM_FROM = date(2026, 11, 25)
 REWRITE_FROM = date(2026, 11, 26)
@@ -262,11 +263,12 @@ def _any(*names: str) -> tuple[tuple[str, ...], ...]:
     return tuple(_trial(n)[0] for n in names)
 
 
-# Day 2·3 (다시 정리) 확정 21편(회의실 2026-11-26 제안, 병우님 2026-11-26 20:28 확정).
+# Day 2·3 (다시 정리) 확정 목록(회의실 2026-11-26 제안 21편, 병우님 2026-11-26 20:28 확정,
+# SNAP은 병우님 2026-12-03 08:56 직접 제외해 20편).
 # 하루 2편을 서로 다른 과목으로 순서대로 싣는다. 순서는 작성 지시가 정하고, 이 검사는
 # 그 날짜·과목에 이 목록의 시험만 허용한다. 같은 시험을 두 번 재정리하면 거절한다.
 DAY23_REWRITE_POOL: dict[str, tuple[tuple[str, ...], ...]] = {
-    "INFECTIOUS": _any("BALANCE", "SNAP")
+    "INFECTIOUS": _any("BALANCE")
     + ((r"포스포마이신|(?i:fosfomycin)",),),
     "PULMONOLOGY": _any("MATINEE", "BATURA", "ASPEN"),
     "GASTROENTEROLOGY": _any("ESSENCE", "RESOLVE") + ((r"EPoS[ -]?II(?![A-Za-z0-9])",),),
@@ -661,7 +663,7 @@ def check_rewrite_examples() -> None:
         "대기열 시험이 아님",
     )
     _expect_has(
-        "예시 2026-11-30: SNaPP는 SNAP 대기열이 아님",
+        "예시 2026-11-30: SNaPP는 감염 대기열이 아님",
         _day2(nov30, [new_i, ("paper", "SNaPP (다시 정리)")], [new_p], [new_g]),
         2,
         nov30,
