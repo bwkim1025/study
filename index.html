@@ -18,8 +18,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/SpoqaHanSansNeo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/SpoqaHanSansNeo-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/content-visuals.css?v=15">
-<link rel="stylesheet" href="assets/podcast-listen.css?v=19">
+<link rel="stylesheet" href="assets/content-visuals.css?v=16">
+<link rel="stylesheet" href="assets/podcast-listen.css?v=26">
 <style>
 /* Spoqa Han Sans Neo subset, SIL OFL — assets/fonts/LICENSE_OFL.txt. font-display:swap so the file never blocks first paint. Weights stop at Bold (700). */
 @font-face{font-family:"Spoqa Han Sans Neo";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/SpoqaHanSansNeo-Regular.woff2") format("woff2")}
@@ -686,6 +686,9 @@ html.v3-deck #content>.learning-grid{display:grid}
 @media(min-width:4800px){html{zoom:2}}
 @media(min-width:6400px){html{zoom:2.5}}
 @media(min-width:7680px){html{zoom:3}}
+.study-illustration{max-width:420px;margin:12px auto 16px}
+.study-illustration img{display:block;width:100%;height:auto}
+.pl-speed{max-width:100%;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -735,8 +738,8 @@ html.v3-deck #content>.learning-grid{display:grid}
   <footer class="footer"><p>땡이네 공부 · 의학 심화 학습<br>개인 학습 자료 · 임상 적용 전 원문 확인</p><p class="author" id="footer">—</p></footer>
 </div>
 
-<script src="assets/content-visuals.js?v=15"></script>
-<script src="assets/podcast-listen.js?v=21"></script>
+<script src="assets/content-visuals.js?v=16"></script>
+<script src="assets/podcast-listen.js?v=26"></script>
 <script>
 /* ============================================================
  * Study PWA — 동적 마크다운 렌더 + GitHub 캘린더 + SW 등록
@@ -815,6 +818,8 @@ function mdBlock(text){
       }else out.push(['flow','diagram'].includes(fence[1])?renderFlow(body):fallback);
       continue;
     }
+    const illustration=ln.match(/^!\[([^\]\r\n]{1,300})\]\((assets\/illustrations\/[a-z0-9][a-z0-9_-]*(?:\.[a-z0-9_-]+)*\.(?:svg|webp|png|jpe?g))\)$/);
+    if(illustration){flush();out.push('<figure class="study-illustration"><img decoding="async" src="'+esc(illustration[2])+'" alt="'+esc(illustration[1])+'"></figure>');continue;}
     const callout=ln.match(/^>\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i);
     if(callout){flush();const body=[];while(i+1<lines.length&&/^>/.test(lines[i+1]))body.push(lines[++i].replace(/^>\s?/,''));const type=callout[1].toLowerCase(),labels={note:'참고',tip:'학습 포인트',important:'핵심',warning:'주의',caution:'주의'};out.push('<aside class="md-callout '+type+'"><div class="md-callout-title">'+mdInline(callout[2]||labels[type])+'</div>'+mdBlock(body.join('\n'))+'</aside>');continue;}
     if(ln.includes('|')&&isTableRule(lines[i+1])){
@@ -832,6 +837,13 @@ function mdBlock(text){
 }
 
 /* ---------- markdown parser tailored to our schema ---------- */
+const CLINICAL_BLOCKS=new Map([
+  ['왜 이 연구','clinicalWhy'],
+  ['대상·설계','clinicalDesign'],
+  ['주요 결과와 신장 안전성','clinicalResults'],
+  ['외래·인공신장실 적용과 급여 한계','clinicalApplication'],
+  ['한눈에 보기','clinicalVisual'],
+]);
 function parseMarkdown(md){
   const lines=md.split(/\r?\n/);
   const result={
@@ -886,6 +898,7 @@ function parseMarkdown(md){
     // blockquote (title)
     const bq=line.match(/^>\s+(.+)/);
     if(bq && !mode){flushBuffer();result.title=bq[1].trim();continue;}
+    if(bq && currentItem && !currentBlock){buffer.push(bq[1].trim());continue;}
     // h2 — section switch
     const h2=line.match(/^##\s+(.+)/);
     if(h2){
@@ -932,7 +945,8 @@ function parseMarkdown(md){
       flushBuffer();
       const s=h4[1].toLowerCase().trim();
       if(currentItem){
-        if(s.includes('어떤')||s.includes('연구')||s.startsWith('why')) currentBlock='whyItMatters';
+        if(CLINICAL_BLOCKS.has(s)) currentBlock=CLINICAL_BLOCKS.get(s);
+        else if(s.includes('어떤')||s.includes('연구')||s.startsWith('why')) currentBlock='whyItMatters';
         else if(s.includes('초록')||s.startsWith('abstract')) currentBlock='abstract';
         else if(s.includes('주요')||s.includes('결과')||s.includes('그림')||s.includes('표')||s.startsWith('key')||s.startsWith('figure')||s.startsWith('table')) currentBlock='keyResult';
         else if(s.includes('알고리즘')||s.includes('적용')) currentBlock='algorithm';
@@ -1020,7 +1034,7 @@ function itemPreview(it){
     return line&&!/^```|^\||^>/.test(line);
   })||'';
 }
-function renderItemBlocks(it){return [['summary','요약',''],['score','중요도 점수',''],['whyItMatters','어떤 연구',''],['abstract','초록',''],['keyResult','주요 결과',''],['mechanism','기전',''],['diagnosis','진단',''],['treatment','치료',''],['algorithm','적용 알고리즘','algo'],['compare','국내 vs 해외','compare'],['context','상세 내용',''],['cautions','금기 · 주의','cautions'],['limits','한계',''],['source','출처','source']].filter(([key])=>it[key]).map(([key,title,cls])=>'<div class="block '+cls+'"><h4>'+title+'</h4>'+mdBlock(it[key])+'</div>').join('');}
+function renderItemBlocks(it){return [['summary','요약',''],['score','중요도 점수',''],['whyItMatters','어떤 연구',''],['abstract','초록',''],['keyResult','주요 결과',''],...Array.from(CLINICAL_BLOCKS,([title,key])=>[key,title,'']),['mechanism','기전',''],['diagnosis','진단',''],['treatment','치료',''],['algorithm','적용 알고리즘','algo'],['compare','국내 vs 해외','compare'],['context','상세 내용',''],['cautions','금기 · 주의','cautions'],['limits','한계',''],['source','출처','source']].filter(([key])=>it[key]).map(([key,title,cls])=>'<div class="block '+cls+'"><h4>'+title+'</h4>'+mdBlock(it[key])+'</div>').join('');}
 function renderArticle(it,spKey,ii){
   const id='item-'+encodeURIComponent(spKey)+'-'+ii,preview=itemPreview(it),tagged=tagChip(it.headline),headline=tagged.rest,body=renderItemBlocks(it);
   return '<details class="item" id="'+id+'" data-item-key="'+esc(spKey)+'-'+ii+'"><summary class="item-head">'+categoryBadge(it.cat)+'<div class="item-copy"><h3 class="item-headline">'+tagged.tag+esc(headline)+'</h3>'+(preview?'<div class="item-summary">'+esc(preview.replace(/\*\*|`/g,''))+'</div>':'')+'</div><span class="item-toggle" aria-hidden="true">+</span></summary><div class="blocks">'+(body||'<p class="block">이 항목은 원문에 헤드라인만 제공되어 있습니다.</p>')+'</div></details>';
@@ -1050,7 +1064,7 @@ function render(data){
     if(data.recallCard.length)html+='<aside class="review-section" id="recall-card"><div class="section-heading"><div><span class="section-kicker">KEEP IN MIND</span><h2>읽은 내용을 내 것으로</h2></div></div><details class="recall" open><summary class="recall-label"><span>한 장 복습</span><small>'+data.recallCard.length+' NOTES · 접기 / 펼치기</small></summary><p class="recall-sub">한 줄씩 떠올려 보고, 기억을 확인하세요.</p><ul>'+data.recallCard.map(l=>'<li>'+mdInline(l)+'</li>').join('')+'</ul></details></aside>';
     html+='</div>';
   }
-  const content=document.getElementById('content');content.innerHTML=html;content.setAttribute('aria-busy','false');
+  const content=document.getElementById('content');content.innerHTML=html;content.setAttribute('data-briefing-date',data.date);content.setAttribute('aria-busy','false');
   document.getElementById('footer').textContent=[data.title,data.author].filter(Boolean).join(' · ');
   // Rendering is asynchronous: restore any requested section only after it exists.
   requestAnimationFrame(scrollToFragment);
@@ -1135,7 +1149,7 @@ function showLoadError(dateStr,options){
   retry.after(' ',latest);
 }
 async function loadAndRender(dateStr,options={}){
-  const seq=++loadSequence,el=document.getElementById('content');el.setAttribute('aria-busy','true');el.innerHTML='<div class="state" role="status"><div class="state-mark">···</div>브리핑을 불러오고 있어요…</div>';
+  const seq=++loadSequence,el=document.getElementById('content');el.setAttribute('data-briefing-date','');el.setAttribute('aria-busy','true');el.innerHTML='<div class="state" role="status"><div class="state-mark">···</div>브리핑을 불러오고 있어요…</div>';
   try{let result;if(dateStr){const md=await fetchMd(dateStr);if(md)result={date:dateStr,md};}else result=await fetchLatest();if(seq!==loadSequence)return;if(!result){showLoadError(dateStr,options);return;}CAL.selectedDate=result.date;CAL.available.add(result.date);const [year,month]=result.date.split('-').map(Number);CAL.viewYear=year;CAL.viewMonth=month-1;renderCal();render(parseMarkdown(result.md));if(options.history){const url=new URL(location.href);url.searchParams.set('date',result.date);url.hash='';history.pushState({},'',url);routeDate=result.date;}}catch(e){if(seq===loadSequence)showLoadError(dateStr,options);}
 }
 function syncNetworkStatus(){document.getElementById('status-text').textContent=navigator.onLine?'매일 18:00 KST':'오프라인 · 저장된 브리핑';}
@@ -1168,7 +1182,7 @@ const WD=['일','월','화','수','목','금','토'];
 const PATH={l:'<path d="M15 6l-6 6 6 6"/>',r:'<path d="M9 6l6 6-6 6"/>',d:'<path d="M6 9l6 6 6-6"/>',book:'<path d="M2 5h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>'};
 const icon=k=>'<svg class="v3-i" viewBox="0 0 24 24" aria-hidden="true">'+PATH[k]+'</svg>';
 const MEMO='study-v3-briefs';
-const S={data:null,items:[],sections:[],review:null,pre:[],post:[],idx:-1,view:null,reviewTab:'#self-check',pos:{},listKey:'',open:new Set(['주요 결과']),memo:{}};
+const S={data:null,items:[],sections:[],review:null,pre:[],post:[],idx:-1,view:null,reviewTab:'#self-check',pos:{},listKey:'',open:new Set(['주요 결과','주요 결과와 신장 안전성','한눈에 보기']),memo:{}};
 try{S.memo=JSON.parse(localStorage.getItem(MEMO))||{};}catch(e){S.memo={};}
 function fail(e){root.classList.remove('v3-deck');try{console.error('[study v3]',e);}catch(_){}}
 function txt(n){return n?String(n.textContent||'').replace(/\s+/g,' ').trim():'';}

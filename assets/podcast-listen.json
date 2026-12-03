@@ -92,5 +92,301 @@
         "covered": true
       }
     ]
+  },
+  "episodes": {
+    "2026-11-27": {
+      "date": "2026-11-27",
+      "title": "땡이네 공부 · 2026-11-27",
+      "audio": "assets/weekly-audio-v1.5/2026-11-27-study-v1.5.mp3",
+      "durationSec": 128.13,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "MSSA 균혈증에서 신손상을 덜 일으킨 항생제",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 50.367,
+          "title": "수술 뒤 폐합병증 감소를 중증 신장애에도 적용할 수 있을까",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 91.733,
+          "title": "린치 증후군의 아스피린 용량을 어디까지 낮출 수 있나",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기내과",
+          "id": "item-GASTROENTEROLOGY-0"
+        }
+      ]
+    },
+    "2026-11-28": {
+      "date": "2026-11-28",
+      "title": "땡이네 공부 · 2026-11-28",
+      "audio": "assets/weekly-audio-v1.5/2026-11-28-study-v1.5.mp3",
+      "durationSec": 145.597,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "작은 폐결절의 추적 CT 간격을 일괄 늘려도 될까",
+          "group": "FAMILY",
+          "label": "가정의학과",
+          "id": "item-FAMILY-0"
+        },
+        {
+          "start": 39.927,
+          "title": "거대세포동맥염에서 스테로이드를 더 빨리 줄인 전략",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스내과",
+          "id": "item-RHEUMATOLOGY-0"
+        },
+        {
+          "start": 72.823,
+          "title": "응급실 초조 환자, 빨리 진정되는 약과 저혈압 위험",
+          "group": "PSYCHIATRY",
+          "label": "정신건강의학과",
+          "id": "item-PSYCHIATRY-0"
+        },
+        {
+          "start": 109.52,
+          "title": "요양시설 다약제 관리의 성과와 한계",
+          "group": "GERIATRICS",
+          "label": "노년내과",
+          "id": "item-GERIATRICS-0"
+        }
+      ]
+    },
+    "2026-11-29": {
+      "date": "2026-11-29",
+      "title": "땡이네 공부 · 2026-11-29",
+      "audio": "assets/weekly-audio-v1.5/2026-11-29-study-v1.5.mp3",
+      "durationSec": 184.163,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "만성콩팥병의 산증, 중탄산 18의 의미",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-0"
+        },
+        {
+          "start": 36.737,
+          "title": "FLOW가 바꾼 당뇨병성 CKD의 치료 목표",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-1"
+        },
+        {
+          "start": 77.683,
+          "title": "당뇨병성 케톤산증과 투석 환자의 체액 평가",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비내과",
+          "id": "item-ENDOCRINOLOGY-0"
+        },
+        {
+          "start": 109.48,
+          "title": "SURPASS-CVOT에서 티르제파타이드가 입증한 것",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비내과",
+          "id": "item-ENDOCRINOLOGY-1"
+        },
+        {
+          "start": 147.577,
+          "title": "혈압을 낮출 때 같은 상대효과가 다른 절대이득을 만든다",
+          "group": "CARDIOLOGY",
+          "label": "순환기내과",
+          "id": "item-CARDIOLOGY-0"
+        }
+      ]
+    },
+    "2026-11-30": {
+      "date": "2026-11-30",
+      "title": "땡이네 공부 · 2026-11-30",
+      "audio": "assets/weekly-audio-v1.5/2026-11-30-study-v1.5.mp3",
+      "durationSec": 167.73,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "PITSTOP · 패혈증 의심 환자에게 구급차에서 항생제를 먼저 주면?",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 38.787,
+          "title": "BALANCE · 혈류감염 항균제 7일과 14일 다시 읽기",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-1"
+        },
+        {
+          "start": 65.777,
+          "title": "Hydra · 암 환자의 폐색전 의심, CT 전에 확인할 세 가지",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 103.043,
+          "title": "MATINEE · 흡입 삼제요법 중에도 악화되는 호산구성 COPD",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-1"
+        },
+        {
+          "start": 130.743,
+          "title": "MADOWAZU · 대장내시경 전 경구항응고제를 일괄 중단할까",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기·간",
+          "id": "item-GASTROENTEROLOGY-0"
+        }
+      ]
+    },
+    "2026-12-01": {
+      "date": "2026-12-01",
+      "title": "땡이네 공부 · 2026-12-01",
+      "audio": "assets/weekly-audio-v1.5/2026-12-01-study-v1.5.mp3",
+      "durationSec": 165.807,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "비만 치료제 19종 · 체중 변화와 장기 임상 결과 구분하기",
+          "group": "FAMILY",
+          "label": "가정의학",
+          "id": "item-FAMILY-0"
+        },
+        {
+          "start": 33.557,
+          "title": "통풍과 CKD · 첫 발작 뒤 요산강하 치료를 상의할 때",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스내과",
+          "id": "item-RHEUMATOLOGY-0"
+        },
+        {
+          "start": 60.097,
+          "title": "REGENCY · 활동성 증식성 루푸스신염에서 오비누투주맙",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스내과",
+          "id": "item-RHEUMATOLOGY-1"
+        },
+        {
+          "start": 82.747,
+          "title": "리튬 장기 치료 · eGFR 한 번보다 경사와 농도 추세",
+          "group": "PSYCHIATRY",
+          "label": "정신건강의학과",
+          "id": "item-PSYCHIATRY-0"
+        },
+        {
+          "start": 109.837,
+          "title": "고령 CKD의 다약제 · 신기능 기준이 서로 다른 세 약",
+          "group": "GERIATRICS",
+          "label": "노년내과",
+          "id": "item-GERIATRICS-0"
+        },
+        {
+          "start": 137.737,
+          "title": "Prepare for Kidney Care · 고령 신부전의 두 준비 경로",
+          "group": "GERIATRICS",
+          "label": "노년내과",
+          "id": "item-GERIATRICS-1"
+        }
+      ]
+    },
+    "2026-12-02": {
+      "date": "2026-12-02",
+      "title": "땡이네 공부 · 2026-12-02",
+      "audio": "assets/weekly-audio-v1.5/2026-12-02-study-v1.5.mp3",
+      "durationSec": 214.1,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "세마글루티드 신장 결과에서 심혈관 사망을 빼면",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-0"
+        },
+        {
+          "start": 37.847,
+          "title": "피네레논과 엠파글리플로진을 함께 시작하면",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-1"
+        },
+        {
+          "start": 71.543,
+          "title": "기저 인슐린에 경구 오르포글리프론을 더하면",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비·당뇨",
+          "id": "item-ENDOCRINOLOGY-0"
+        },
+        {
+          "start": 104.46,
+          "title": "혈액투석 중 세마글루티드와 다른 GLP-1 약제 비교",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비·당뇨",
+          "id": "item-ENDOCRINOLOGY-1"
+        },
+        {
+          "start": 141.377,
+          "title": "심방세동 환자의 PCI 뒤 항혈전 병용, 한 달과 열두 달",
+          "group": "CARDIOLOGY",
+          "label": "심장내과",
+          "id": "item-CARDIOLOGY-0"
+        },
+        {
+          "start": 180.053,
+          "title": "심근경색·뇌졸중 병력이 없는 고위험군의 에볼로쿠맙",
+          "group": "CARDIOLOGY",
+          "label": "심장내과",
+          "id": "item-CARDIOLOGY-1"
+        }
+      ]
+    },
+    "2026-12-03": {
+      "date": "2026-12-03",
+      "title": "땡이네 공부 · 2026-12-03",
+      "audio": "assets/weekly-audio-v1.5/2026-12-03-study-v1.5.mp3",
+      "durationSec": 179.413,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "구급차에서 의심 패혈증 환자에게 수액을 얼마나 줄까",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 41.907,
+          "title": "패혈성 쇼크의 젖산링거와 생리식염수",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 77.403,
+          "title": "경증 천식 완화제에 부데소니드를 더하면",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-1"
+        },
+        {
+          "start": 110.28,
+          "title": "궤양성 대장염에서 증상·내시경·조직까지 관해를 목표로 하면",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기·간",
+          "id": "item-GASTROENTEROLOGY-0"
+        },
+        {
+          "start": 144.517,
+          "title": "MASH에서 72주 간 생검이 보여 준 세마글루티드 효과",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기·간",
+          "id": "item-GASTROENTEROLOGY-1"
+        }
+      ]
+    }
   }
 }
