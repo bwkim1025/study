@@ -15,8 +15,8 @@ ANCHOR = date(2026, 5, 9)
 BRIEFING_PAT = re.compile(r"^(\d{4}-\d{2}-\d{2})-day([123])\.md$")
 
 # Hard expectations (parser = 2nd <script> in index.html; v3 = 3rd)
-PARSER_BYTES, PARSER_SHA1 = 29943, "ac88deac"  # 2026-11-24: review·중요도 점수 블록
-V3_BYTES, V3_SHA1 = 21184, "195f1948"
+PARSER_BYTES, PARSER_SHA1 = 30876, "b73e6e78"  # v1.5 clinical headings, source illustrations and episode routing
+V3_BYTES, V3_SHA1 = 21239, "daabc7c7"
 MANIFEST_START_URL = "./"
 MANIFEST_SCOPE = "./"
 
@@ -328,7 +328,12 @@ def item_structure_problems(spec: str, raw: str) -> tuple[str | None, str, list[
     if "신규 사항 없음" in headline:
         problems.append(f"{spec}: 빈칸 제목은 쓰지 않음")
     labels = [x.strip() for x in re.findall(r"(?m)^#### (.+)$", rest)]
-    for need in REQUIRED_BLOCKS[kind]:
+    required = REQUIRED_BLOCKS[kind]
+    clinical = ["왜 이 연구", "대상·설계", "주요 결과와 신장 안전성", "외래·인공신장실 적용과 급여 한계"]
+    if any(label in clinical for label in labels):
+        required = (["중요도 점수", *clinical, "한계", "출처"]
+                    if kind == "paper" else [*required, *clinical])
+    for need in required:
         if need not in labels:
             problems.append(f"{spec}: {kind}에 '#### {need}' 없음")
     sm = re.search(r"(?ms)^#### 중요도 점수\s*$(.*?)(?=^#### |\Z)", rest)

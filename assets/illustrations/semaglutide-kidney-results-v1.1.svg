@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="446" viewBox="0 0 360 446" role="img" aria-labelledby="title desc" lang="ko"><title id="title">심혈관 사망 포함 여부에 따른 세마글루타이드의 신장 복합결과</title><desc id="desc">통합 대상 30,787명. 1차 복합 위험비 0.84, 95% 신뢰구간 0.77–0.91. 심혈관 사망을 뺀 2차 복합 위험비 0.80, 95% 신뢰구간 0.69–0.92. 점은 위험비, 선은 95% 신뢰구간이다.</desc><rect width="360" height="446" rx="10" fill="#edeFE7"/><g font-family="Noto Sans CJK KR, Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" fill="#173a37">
+<text x="18" y="28" font-size="14" font-weight="700" fill="#23675d" text-anchor="start">SELECT · FLOW · SOUL</text>
+<text x="18" y="62" font-size="22" font-weight="700" fill="#173a37" text-anchor="start">심혈관 사망을 제외해도</text>
+<text x="18" y="91" font-size="22" font-weight="700" fill="#173a37" text-anchor="start">신장 복합사건이 줄었다</text>
+<g transform="translate(304 39)" fill="none" stroke="#8eaaa0" stroke-width="1.4" stroke-linecap="round"><path d="M8 3C-3 4 -8 18 -7 29C-6 45 2 53 12 51C23 48 24 37 19 31C15 27 11 27 12 23C13 19 18 18 19 13C21 7 16 1 8 3Z"/><path d="M12 21C3 22 1 29 4 35M13 25C20 23 23 18 27 17M15 28C23 28 25 31 26 40M4 10C-3 19 -2 31 0 35"/><path d="M28 8V21M31 11V28M27 17L19 21M31 23L21 25"/></g>
+<text x="18" y="116" font-size="14" font-weight="400" fill="#425e59" text-anchor="start">3개 임상시험 통합  ·  30,787명</text>
+<path d="M18.00,133.00 L342.00,133.00" fill="none" stroke="#acbcb1" stroke-width="1"/>
+<text x="18" y="160" font-size="17" font-weight="700" fill="#173a37" text-anchor="start">1차 복합</text>
+<text x="18" y="182" font-size="15" font-weight="400" fill="#425e59" text-anchor="start">심혈관 사망 포함</text>
+<text x="342" y="165" font-size="24" font-weight="700" fill="#23675d" text-anchor="end">HR 0.84</text>
+<text x="342" y="186" font-size="14" font-weight="400" fill="#425e59" text-anchor="end">95% CI  0.77–0.91</text>
+<text x="18" y="209" font-size="14" font-weight="400" fill="#173a37" text-anchor="start">첫 사건   세마글루타이드 973건  ·  위약 1,134건</text>
+<path d="M18.00,223.00 L342.00,223.00" fill="none" stroke="#d6dfd6" stroke-width="1"/>
+<text x="18" y="249" font-size="17" font-weight="700" fill="#173a37" text-anchor="start">2차 복합</text>
+<text x="18" y="271" font-size="15" font-weight="400" fill="#425e59" text-anchor="start">심혈관 사망 제외</text>
+<text x="342" y="254" font-size="24" font-weight="700" fill="#856241" text-anchor="end">HR 0.80</text>
+<text x="342" y="275" font-size="14" font-weight="400" fill="#425e59" text-anchor="end">95% CI  0.69–0.92</text>
+<text x="18" y="298" font-size="14" font-weight="400" fill="#173a37" text-anchor="start">첫 사건   세마글루타이드 347건  ·  위약 416건</text>
+<path d="M18.00,312.00 L342.00,312.00" fill="none" stroke="#acbcb1" stroke-width="1"/>
+<text x="18" y="337" font-size="15" font-weight="700" fill="#173a37" text-anchor="start">위험비와 95% 신뢰구간</text>
+<path d="M287.64,349.00 L287.64,406.00" fill="none" stroke="#62827a" stroke-width="1.3" stroke-dasharray="3 3"/>
+<text x="18" y="366" font-size="14" font-weight="600" fill="#23675d" text-anchor="start">1차</text>
+<path d="M151.95,361.00 L238.68,361.00" fill="none" stroke="#23675d" stroke-width="2.3"/>
+<path d="M151.95,357.00 L151.95,365.00" fill="none" stroke="#23675d" stroke-width="1.8"/>
+<path d="M238.68,357.00 L238.68,365.00" fill="none" stroke="#23675d" stroke-width="1.8"/>
+<circle cx="197.12" cy="361" r="4.5" fill="#23675d"/>
+<text x="18" y="391" font-size="14" font-weight="600" fill="#856241" text-anchor="start">2차</text>
+<path d="M95.00,386.00 L244.35,386.00" fill="none" stroke="#856241" stroke-width="2.3"/>
+<path d="M95.00,382.00 L95.00,390.00" fill="none" stroke="#856241" stroke-width="1.8"/>
+<path d="M244.35,382.00 L244.35,390.00" fill="none" stroke="#856241" stroke-width="1.8"/>
+<circle cx="171.79" cy="386" r="4.5" fill="#856241"/>
+<path d="M64.00,402.00 L308.00,402.00" fill="none" stroke="#acbcb1" stroke-width="1"/>
+<path d="M102.47,402.00 L102.47,407.00" fill="none" stroke="#839c92" stroke-width="1"/>
+<text x="102.47" y="428" font-size="14" font-weight="400" fill="#425e59" text-anchor="middle">0.7</text>
+<path d="M171.79,402.00 L171.79,407.00" fill="none" stroke="#839c92" stroke-width="1"/>
+<text x="171.79" y="428" font-size="14" font-weight="400" fill="#425e59" text-anchor="middle">0.8</text>
+<path d="M232.94,402.00 L232.94,407.00" fill="none" stroke="#839c92" stroke-width="1"/>
+<text x="232.94" y="428" font-size="14" font-weight="400" fill="#425e59" text-anchor="middle">0.9</text>
+<path d="M287.64,402.00 L287.64,407.00" fill="none" stroke="#839c92" stroke-width="1"/>
+<text x="287.64" y="428" font-size="14" font-weight="600" fill="#173a37" text-anchor="middle">1.0</text>
+</g></svg>
