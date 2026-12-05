@@ -3,7 +3,7 @@
 // globally: a sibling GitHub Pages app must keep its own offline content.
 const BASE = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = `study:${encodeURIComponent(BASE)}:`;
-const CACHE_VERSION = `${CACHE_PREFIX}v33`;
+const CACHE_VERSION = `${CACHE_PREFIX}v34`;
 // v30: 2026-11-25 과목당 한 항목 형식(review 질환 정리 배지, 중요도 점수·한계·기전·진단·치료 블록) 파서 반영.
 // v22: Spoqa Han Sans Neo(Regular·Medium·Bold)를 앱 셸과 함께 저장. 네트워크 대기는 v21과 같음.
 const NET_WAIT_MS = 4000;
@@ -13,7 +13,7 @@ const RAW_BRIEFINGS = '/bwkim1025/study/main/briefings/';
 
 const APP_SHELL = [BASE, BASE + 'index.html'];
 const VISUAL_ASSETS = ['assets/content-visuals.js', 'assets/content-visuals.css']
-  .map((path) => BASE + path + '?v=17');
+  .map((path) => BASE + path + '?v=18');
 const LISTEN_ASSETS = ['assets/podcast-listen.js?v=26', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
   .map((path) => BASE + path);
 const FONT_ASSETS = [
@@ -30,7 +30,7 @@ const PRECACHE_ASSETS = [
   'icon-hero-348.webp',
   'favicon.ico',
 ].map((path) => BASE + path + ASSET_VERSION).concat(VISUAL_ASSETS)
-  .concat([BASE + 'collab.html', BASE + 'assets/collab-core.js?v=17', BASE + 'assets/collab.js?v=17']);
+  .concat([BASE + 'collab.html', BASE + 'assets/collab-core.js?v=18', BASE + 'assets/collab.js?v=18']);
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

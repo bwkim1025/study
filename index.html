@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/SpoqaHanSansNeo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/SpoqaHanSansNeo-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/content-visuals.css?v=17">
+<link rel="stylesheet" href="assets/content-visuals.css?v=18">
 <link rel="stylesheet" href="assets/podcast-listen.css?v=26">
 <style>
 /* Spoqa Han Sans Neo subset, SIL OFL — assets/fonts/LICENSE_OFL.txt. font-display:swap so the file never blocks first paint. Weights stop at Bold (700). */
@@ -738,7 +738,7 @@ html.v3-deck #content>.learning-grid{display:grid}
   <footer class="footer"><p>땡이네 공부 · 의학 심화 학습<br>개인 학습 자료 · 임상 적용 전 원문 확인</p><p class="author" id="footer">—</p></footer>
 </div>
 
-<script src="assets/content-visuals.js?v=17"></script>
+<script src="assets/content-visuals.js?v=18"></script>
 <script src="assets/podcast-listen.js?v=26"></script>
 <script>
 /* ============================================================
@@ -843,6 +843,12 @@ const CLINICAL_BLOCKS=new Map([
   ['주요 결과와 신장 안전성','clinicalResults'],
   ['외래·인공신장실 적용과 급여 한계','clinicalApplication'],
   ['한눈에 보기','clinicalVisual'],
+  ['핵심 요약','pageKey'],
+  ['선정 근거','pageWhy'],
+  ['연구 배경과 소개','pageBackground'],
+  ['연구 방법','pageMethods'],
+  ['결과','pageResults'],
+  ['결론과 임상 적용','pageConclusion'],
 ]);
 function parseMarkdown(md){
   const lines=md.split(/\r?\n/);
@@ -967,7 +973,8 @@ function parseMarkdown(md){
     }
     // Fallback block headers inside an item (generator sometimes emits these instead of h4):
     //   **어떤 연구** 본문...   |   어떤 연구: 본문...
-    if(currentItem){
+    // 쪽 구성 문단(핵심 요약~결론과 임상 적용) 안의 굵은 소제목은 본문으로 둔다.
+    if(currentItem&&!/^page/.test(currentBlock||'')){
       let lbl=null, rest='';
       const mb=line.match(/^\*\*([^*]{1,30})\*\*[::]?\s*(.*)$/);
       const mp=mb?null:line.match(/^([가-힣A-Za-z0-9 ·⋅×/()\-]{1,18})[::]\s+(.*)$/);
@@ -1024,7 +1031,7 @@ const CAT_CLASS={paper:'paper',review:'guide',guideline:'guide',insurance:'ins',
 const CAT_ABBR={paper:'논문',review:'질환 정리',guideline:'가이드라인',insurance:'급여',drug:'신약',interaction:'상호작용',safety:'안전성'};
 const CAT_SYMBOL={paper:'▤',review:'◎',guideline:'≡',insurance:'₩',drug:'+',interaction:'⇄',safety:'!'};
 function categoryBadge(cat){return '<span class="item-cat '+(CAT_CLASS[cat]||'paper')+'"><span class="cat-symbol" aria-hidden="true">'+(CAT_SYMBOL[cat]||'▤')+'</span>'+esc(CAT_ABBR[cat]||cat)+'</span>';}
-function isNoUpdate(it){return /^\(?이번 회차 신규 사항 없음\)?[.。]?$/.test(it.headline.trim())&&!['summary','source','whyItMatters','abstract','keyResult','algorithm','compare','context','cautions','score','limits','mechanism','diagnosis','treatment'].some(k=>it[k]?.trim());}
+function isNoUpdate(it){return /^\(?이번 회차 신규 사항 없음\)?[.。]?$/.test(it.headline.trim())&&!['summary','source','whyItMatters','abstract','keyResult','algorithm','compare','context','cautions','score','limits','mechanism','diagnosis','treatment',...CLINICAL_BLOCKS.values()].some(k=>it[k]?.trim());}
 function itemPreview(it){
   let inVisual=false;
   return (it.summary||it.keyResult||it.whyItMatters||it.algorithm||'').split('\n').find(l=>{
@@ -1533,6 +1540,152 @@ document.addEventListener('keydown',e=>{
 
 })();
 
+</script>
+<style>
+/* ============================================================
+ * v4 · 글 하나를 쪽으로 넘겨 읽기 (2026-12-05)
+ * 넘기기 버튼은 글 안의 쪽을 넘긴다. 칸 펼치기 단추는 쓰지 않는다.
+ * ============================================================ */
+html.v4-pages .v3-secbar{display:none!important}
+html.v4-pages .block.v3-shut{display:block}
+html.v4-pages .v4-off{display:none!important}
+html.v4-pages details.item .pl-item-btn{display:none}
+html.v4-pages .item-toggle{display:none}
+html.v4-pages .item-head{padding-right:26px;cursor:default}
+.v4-pagehead{order:-1;display:flex;align-items:center;gap:10px;margin:12px 0 2px;padding:10px 0 0;border-top:1px solid var(--line)}
+.v4-pagehead.v4-first{display:none}
+.v4-pno{flex:none;padding:3px 9px;border-radius:999px;background:var(--v3-soft);color:var(--v3-deep);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.v4-pagehead strong{flex:1;min-width:0;font-size:17px;font-weight:800;letter-spacing:-.3px;color:var(--ink)}
+.v4-totoc{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-3);font:inherit;font-size:12.5px;font-weight:700}
+html.v4-pages .item.v4-inner .item-headline{font-size:15px;line-height:1.45;font-weight:700;letter-spacing:-.2px;margin-top:8px;color:var(--ink-3)}
+html.v4-pages .item.v4-inner .v3-find,html.v4-pages .item.v4-inner .item-summary{display:none}
+html.v4-pages .item.v4-inner .item-head{padding-top:16px;padding-bottom:0}
+html.v4-pages .item.v4-inner .block{border-top:0}
+html.v4-pages .block.v4-same>h4{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+html.v4-pages .item.v4-inner .block:not(.v4-same)>h4{margin-top:6px;font-size:15px}
+.v4-toc{order:4;margin:16px 0 6px;padding:14px 16px 10px;border-radius:16px;background:var(--panel-2)}
+.v4-toc h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--ink-3)}
+.v4-toc ol{list-style:none;margin:0;padding:0}
+.v4-toc button{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left}
+.v4-toc li:first-child button{border-top:0}
+.v4-toc button span{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--v3-deep);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.v4-toc button[aria-current=true]{color:var(--v3-deep)}
+.v4-toc button[aria-current=true] span{background:var(--v3-app);color:#fff}
+.v4-toc button i{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;color:var(--ink-3)}
+.v4-audio{order:3}
+.v4-play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:8px 0 10px;border:0;border-radius:16px;background:var(--v3-app);color:#fff;font:inherit;font-size:16px;font-weight:800}
+.v4-play:disabled{background:var(--panel-2);color:var(--ink-3)}
+.v4-play small{font-size:13px;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums}
+.v4-audio p{margin:0;font-size:13.5px;line-height:1.7;color:var(--ink-3)}
+.v4-papers{display:flex;gap:8px;margin:0 0 12px}
+.v4-papers button{flex:1;min-width:0;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink-3);font:inherit;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4-papers button[aria-current=true]{border-color:var(--v3-app);background:var(--v3-soft);color:var(--v3-deep)}
+html.v4-pages .item-summary,html.v4-pages .item-headline{text-wrap:balance}
+html.v4-pages .block p,html.v4-pages .block li{text-wrap:pretty}
+html.v4-pages .v3-prog{cursor:pointer}
+html.v4-pages .v3-prog-t span{font-weight:600}
+@media print{html.v4-pages .v4-off{display:block!important}.v4-pagehead,.v4-toc,.v4-audio,.v4-papers{display:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+if(typeof render!=='function'||typeof CAL==='undefined')return;
+const root=document.documentElement,content=document.getElementById('content');
+const $=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const PAPER=['제목과 요약','선정 근거','연구 배경과 소개','연구 방법','결과','결론과 임상 적용'];
+const REVIEW=['제목과 요약','선정 근거','기전','진단','치료','적용과 주의'];
+const AT_PAPER={'요약':0,'핵심 요약':0,'중요도 점수':1,'선정 근거':1,'왜 이 연구':2,'연구 배경과 소개':2,'기전':2,'어떤 연구':3,'대상·설계':3,'연구 방법':3,'진단':3,'초록':4,'주요 결과':4,'주요 결과와 신장 안전성':4,'한눈에 보기':4,'결과':4,'치료':4};
+const AT_REVIEW={'요약':0,'핵심 요약':0,'중요도 점수':1,'선정 근거':1,'기전':2,'진단':3,'치료':4};
+const page=new WeakMap();
+// 같은 내용이면 다시 쓰지 않는다(지켜보는 쪽이 제 변경에 다시 반응하지 않게).
+const put=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text;};
+const putHTML=(el,html)=>{if(el&&el._v4h!==html){el._v4h=html;el.innerHTML=html;}};
+function build(it){
+  if(it._v4)return;const blocks=$(':scope>.blocks',it);if(!blocks)return;
+  const list=$$(':scope>.block',blocks),names=list.map(b=>{const h=$(':scope>h4',b);return h?h.textContent.trim():'요약';});
+  const review=names.some(n=>n==='진단'||n==='치료')&&!names.some(n=>n==='결과'||n==='주요 결과'||n==='연구 방법');
+  const titles=review?REVIEW:PAPER,at=review?AT_REVIEW:AT_PAPER,groups=titles.map(()=>[]);
+  const tail=[];
+  list.forEach((b,k)=>{const n=names[k];if(n==='출처'){tail.push(b);return;}const p=Object.prototype.hasOwnProperty.call(at,n)?at[n]:5;if(n===titles[p]){b.classList.add('v4-same');groups[p].unshift(b);}else groups[p].push(b);});
+  // 쪽 제목과 같은 문단을 그 쪽의 맨 앞에 둔다(선정 근거 글 → 점수표 순서).
+  groups.forEach(g=>{if(g.length>1&&g[0].classList.contains('v4-same')&&g[0]!==list.find(x=>g.includes(x)))list.find(x=>g.includes(x)).before(g[0]);});
+  // 새 형식(핵심 요약이 있는 글)은 첫 쪽의 한 장 그림이 숫자 타일을 대신한다.
+  const tiles=$(':scope>.v3-tiles',blocks);if(tiles){if(names.includes('핵심 요약'))tiles.hidden=true;else groups[0].push(tiles);}
+  const audio=document.createElement('div');audio.className='block v4-audio v4-same';
+  audio.innerHTML='<h4>오디오</h4><button type="button" class="v4-play" disabled><span>이 글 듣기</span><small></small></button><p></p>';
+  if(tail.length)tail[0].before(audio);else blocks.appendChild(audio);
+  const pages=[];groups.forEach((g,i)=>{if(g.length||i===0)pages.push({title:titles[i],els:g});});pages.push({title:'오디오',els:[audio,...tail]});
+  const toc=document.createElement('nav');toc.className='v4-toc';toc.setAttribute('aria-label','이 글의 목차');
+  toc.innerHTML='<h4>목차</h4><ol>'+pages.map((p,i)=>'<li><button type="button" data-v4-go="'+i+'"><span>'+(i+1)+'</span>'+esc(p.title)+'<i>'+(i+1)+'쪽</i></button></li>').join('')+'</ol>';
+  blocks.appendChild(toc);pages[0].els.push(toc);
+  const head=document.createElement('div');head.className='v4-pagehead';blocks.prepend(head);
+  it._v4={pages,head,audio};it.open=true;
+  show(it,page.get(it)||0,false);
+}
+function fillAudio(it){
+  const v=it._v4,src=$('.pl-item-btn',it),btn=$('.v4-play',v.audio),note=$('p',v.audio),time=src?(src.textContent.match(/\d+:\d+/)||[''])[0]:'';
+  if(btn.disabled!==!src)btn.disabled=!src;put($('small',btn),time);
+  put(note,src?'누르면 이 글부터 이어서 들려줍니다. 재생기는 화면 아래에 있습니다.':'이 글의 음원은 아직 없습니다.');
+}
+function show(it,i,scroll){
+  const v=it._v4;if(!v)return;i=Math.max(0,Math.min(v.pages.length-1,i));page.set(it,i);
+  v.pages.forEach((p,k)=>p.els.forEach(el=>el.classList.toggle('v4-off',k!==i)));
+  v.head.classList.toggle('v4-first',i===0);
+  putHTML(v.head,'<span class="v4-pno">'+(i+1)+' / '+v.pages.length+'</span><strong>'+esc(v.pages[i].title)+'</strong><button type="button" class="v4-totoc" data-v4-go="0">목차</button>');
+  it.classList.toggle('v4-inner',i>0);
+  $$('.v4-toc button',it).forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  if(v.pages[i].els.includes(v.audio))fillAudio(it);
+  sync();
+  if(scroll){const sec=it.closest('.specialty-section')||it,top=sec.getBoundingClientRect().top,pad=parseFloat(getComputedStyle(root).scrollPaddingTop)||90;if(top<pad-2||top>innerHeight*0.5)sec.scrollIntoView({block:'start'});}
+}
+function current(){return $('details.item.v3-cur',content);}
+function sync(){
+  const it=current(),prev=$('#v3-prev'),next=$('#v3-next'),t=$('#v3-prog-t'),bar=$('.v3-bar i');
+  if(it&&it._v4&&prev&&next&&t){
+    const items=$$('details.item',content),k=items.indexOf(it),i=page.get(it)||0,n=it._v4.pages.length,review=$('.learning-grid',content);
+    prev.disabled=i===0&&k<=0;next.disabled=i===n-1&&k===items.length-1&&!review;
+    prev.setAttribute('aria-label',i>0?'이전 쪽':'이전 글');
+    next.setAttribute('aria-label',i<n-1?'다음 쪽':(k<items.length-1?'다음 글':'셀프 체크로'));
+    const label='<b>'+(i+1)+'</b> <span>/ '+n+' · '+esc(it._v4.pages[i].title)+'</span>';if(t.innerHTML!==label&&t._v4h!==label||!/ · /.test(t.textContent)){t._v4h=label;t.innerHTML=label;}
+    if(bar)bar.style.width=((i+1)/n*100)+'%';
+  }
+  $$('.v4-papers button',content).forEach(b=>{if(it&&b.dataset.v4Item===it.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+}
+function papers(){
+  $$('.specialty-section',content).forEach(sec=>{
+    if($(':scope .v4-papers',sec))return;const items=$$('details.item',sec);if(items.length<2)return;
+    const bar=document.createElement('div');bar.className='v4-papers';bar.setAttribute('role','group');bar.setAttribute('aria-label','이 과목의 글 고르기');
+    bar.innerHTML=items.map((x,k)=>{const title=(($('.item-headline',x)||x).textContent||'').trim(),name=title.replace(/\s*\(다시 정리\)\s*$/,'').split(/\s[·—:]\s|,\s/)[0].trim();return '<button type="button" data-v4-item="'+esc(x.id)+'" title="'+esc(title)+'">'+esc(name||('글 '+(k+1)))+'</button>';}).join('');
+    const host=$('.article-list',sec)||sec;host.before(bar);
+  });
+}
+function setup(){
+  try{root.classList.add('v4-pages');$$('details.item',content).forEach(build);papers();sync();}catch(e){root.classList.remove('v4-pages');try{console.error('[study v4]',e);}catch(_){}}
+}
+const _render=window.render;
+window.render=function(){const r=_render.apply(this,arguments);setup();return r;};
+// 넘기기 단추: 글 안에서는 쪽을 넘기고, 처음·끝에서는 앞뒤 글로 간다.
+document.addEventListener('click',e=>{
+  const go=e.target.closest&&e.target.closest('[data-v4-go]');
+  if(go){const it=go.closest('details.item');if(it){e.preventDefault();show(it,+go.dataset.v4Go,true);}return;}
+  const pick=e.target.closest&&e.target.closest('[data-v4-item]');
+  if(pick){e.preventDefault();location.hash='#'+pick.dataset.v4Item;return;}
+  const play=e.target.closest&&e.target.closest('.v4-play');
+  if(play){const it=play.closest('details.item'),src=it&&$('.pl-item-btn',it);if(src)src.click();return;}
+  if(e.target.closest&&e.target.closest('.v3-prog')){const it=current();if(it&&it._v4)show(it,0,true);return;}
+  const b=e.target.closest&&e.target.closest('#v3-prev,#v3-next');if(!b)return;
+  const it=current();if(!it||!it._v4)return;
+  const i=page.get(it)||0,dir=b.id==='v3-next'?1:-1,n=it._v4.pages.length;
+  if(i+dir>=0&&i+dir<n){e.preventDefault();e.stopImmediatePropagation();show(it,i+dir,true);return;}
+  setTimeout(()=>{const now=current();if(now&&now!==it&&now._v4)show(now,dir<0?now._v4.pages.length-1:0,true);else sync();},0);
+},true);
+// 글 머리는 접지 않는다(쪽으로 넘겨 읽으므로 항상 펼친 상태).
+content.addEventListener('click',e=>{if(root.classList.contains('v4-pages')&&e.target.closest('summary.item-head')&&!e.target.closest('button,a'))e.preventDefault();});
+let timer=0;
+new MutationObserver(()=>{clearTimeout(timer);timer=setTimeout(()=>{if(root.classList.contains('v4-pages')){const it=current();if(it&&!it.open)it.open=true;if(it&&it._v4&&it._v4.pages[page.get(it)||0].els.includes(it._v4.audio))fillAudio(it);sync();}},60);}).observe(content,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+if($('details.item',content))setup();
+})();
 </script>
 </body>
 </html>

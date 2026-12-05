@@ -15,7 +15,7 @@ ANCHOR = date(2026, 5, 9)
 BRIEFING_PAT = re.compile(r"^(\d{4}-\d{2}-\d{2})-day([123])\.md$")
 
 # Hard expectations (parser = 2nd <script> in index.html; v3 = 3rd)
-PARSER_BYTES, PARSER_SHA1 = 30876, "b73e6e78"  # v1.5 clinical headings, source illustrations and episode routing
+PARSER_BYTES, PARSER_SHA1 = 31270, "e562a65d"  # v1.6 page headings (핵심 요약 … 결론과 임상 적용)
 V3_BYTES, V3_SHA1 = 21239, "daabc7c7"
 MANIFEST_START_URL = "./"
 MANIFEST_SCOPE = "./"
@@ -330,7 +330,11 @@ def item_structure_problems(spec: str, raw: str) -> tuple[str | None, str, list[
     labels = [x.strip() for x in re.findall(r"(?m)^#### (.+)$", rest)]
     required = REQUIRED_BLOCKS[kind]
     clinical = ["왜 이 연구", "대상·설계", "주요 결과와 신장 안전성", "외래·인공신장실 적용과 급여 한계"]
-    if any(label in clinical for label in labels):
+    # 2026-12-05부터의 쪽 구성: 제목과 요약 · 선정 근거 · 연구 배경과 소개 · 연구 방법 · 결과 · 결론과 임상 적용
+    paged = ["핵심 요약", "선정 근거", "연구 배경과 소개", "연구 방법", "결과", "결론과 임상 적용"]
+    if kind == "paper" and any(label in paged for label in labels):
+        required = ["중요도 점수", *paged, "한계", "출처"]
+    elif any(label in clinical for label in labels):
         required = (["중요도 점수", *clinical, "한계", "출처"]
                     if kind == "paper" else [*required, *clinical])
     for need in required:

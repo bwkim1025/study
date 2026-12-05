@@ -387,6 +387,35 @@
           "id": "item-GASTROENTEROLOGY-1"
         }
       ]
+    },
+    "2026-12-05": {
+      "date": "2026-12-05",
+      "title": "땡이네 공부 · 2026-12-05",
+      "audio": "assets/daily-audio/2026-12-05-study.mp3",
+      "durationSec": 672,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "ASSIST · SGLT2 억제제 위에 아트라센탄을 더하면",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-0"
+        },
+        {
+          "start": 237.39,
+          "title": "SHASTA-3·4 · 석 달에 한 번 플로자시란과 췌장염",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비·당뇨",
+          "id": "item-ENDOCRINOLOGY-0"
+        },
+        {
+          "start": 444.81,
+          "title": "A-CLOSE · 스텐트 1년 뒤 클로피도그렐 하나로",
+          "group": "CARDIOLOGY",
+          "label": "심혈관",
+          "id": "item-CARDIOLOGY-0"
+        }
+      ]
     }
   }
 }

@@ -127,3 +127,18 @@ html.dark .content-visual .cv1-concl,html[data-theme="dark"] .content-visual .cv
 .content-visual[data-visual-type="trial-summary"] .cv1-kicker{margin-top:0}
 .content-visual .cv1-rate.is-main b{color:var(--cv-navy)}.content-visual .cv1-rate.is-ref .cv1-track>i{background:#A8A29E}
 .content-visual .cv1-h{text-wrap:balance}
+/* key-figures · timeline (2026-12-05): 이름은 왼쪽, 숫자는 오른쪽, 설명은 아래 한 줄 */
+.content-visual .cv-kf{display:grid;grid-template-columns:1fr;gap:0;margin-top:2px}
+.content-visual .cv-kf-item{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:11px 0 10px;border-bottom:1px solid var(--cv-line);min-width:0}
+.content-visual .cv-kf-item:last-child{border-bottom:0}
+.content-visual .cv-kf-label{grid-column:1;font-size:14px;font-weight:650;line-height:1.4;color:var(--cv-ink)}
+.content-visual .cv-kf-value{grid-column:2;grid-row:1;display:flex;align-items:baseline;justify-content:flex-end;gap:5px;font-size:21px;line-height:1.15;font-weight:800;letter-spacing:-.3px;font-variant-numeric:tabular-nums;color:var(--cv-teal);white-space:nowrap}
+.content-visual .cv-kf-arrow{font-style:normal;font-size:10.5px;line-height:1;transform:translateY(-3px);color:var(--cv-muted)}
+.content-visual .cv-kf-note{grid-column:1/-1;font-size:12px;line-height:1.45;color:var(--cv-muted)}
+.content-visual .cv-tl{list-style:none;margin:4px 0 0;padding:0}
+.content-visual .cv-tl-step{display:grid;grid-template-columns:76px minmax(0,1fr);gap:0 14px;padding:0 0 14px}
+.content-visual .cv-tl-when{font-size:12px;font-weight:700;line-height:1.4;text-align:right;color:var(--cv-muted);font-variant-numeric:tabular-nums}
+.content-visual .cv-tl-body strong{display:block;font-size:14px;line-height:1.45}
+.content-visual .cv-tl-body p{margin:2px 0 0!important;font-size:12.5px;color:var(--cv-muted)}
+.content-visual .cv-tl-today .cv-tl-when{color:var(--cv-teal)}
+.content-visual .cv-tl-pill{font-style:normal;display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:var(--cv-teal);color:#fff;font-size:10.5px;font-weight:750;vertical-align:2px}
