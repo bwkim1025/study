@@ -416,6 +416,35 @@
           "id": "item-CARDIOLOGY-0"
         }
       ]
+    },
+    "2026-12-06": {
+      "date": "2026-12-06",
+      "title": "땡이네 공부 · 2026-12-06",
+      "audio": "assets/daily-audio/2026-12-06-study.mp3",
+      "durationSec": 503,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "CLiCK · 중심정맥관 잠금액 4% EDTA 대 식염수",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 179.38,
+          "title": "NEXIS · 중환자에게 침상 자전거와 아미노산",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 340.77,
+          "title": "혈장교환 · ACLF의 28일 사망을 줄였다",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기·간",
+          "id": "item-GASTROENTEROLOGY-0"
+        }
+      ]
     }
   }
 }
