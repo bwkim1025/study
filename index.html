@@ -1379,7 +1379,7 @@ function week(){
 }
 function recent(){
   const ul=$('#v3-recent-list');if(!ul)return;
-  const av=Array.from(CAL.available).sort().reverse().slice(0,3);
+  const av=Array.from(CAL.available).sort().reverse().slice(0,12);
   ul.innerHTML=av.map(d=>{const p=parts(d),day=dayLabel(d),cur=d===CAL.selectedDate,sub=(S.data&&S.data.date===d?subOf(S.data.title):(S.memo[d]||{}).sub)||'';
     return '<li><button type="button" class="v3-rb" data-day="'+d+'"'+(cur?' aria-current="date"':'')+'><span class="v3-rb-ic" aria-hidden="true">'+icon('book')+'</span><span class="v3-rb-x"><span class="v3-rb-t">'+esc((day?day+' · ':'')+p.m+'월 '+p.d+'일 '+WD[p.wd])+'</span>'+(sub?'<span class="v3-rb-s">'+esc(sub)+'</span>':'')+'</span></button></li>';}).join('');
   $('.v3-recent').hidden=!av.length;
@@ -1584,6 +1584,81 @@ html.v4-pages .item-summary,html.v4-pages .item-headline{text-wrap:balance}
 html.v4-pages .block p,html.v4-pages .block li{text-wrap:pretty}
 html.v4-pages .v3-prog{cursor:pointer}
 html.v4-pages .v3-prog-t span{font-weight:600}
+/* 왼쪽 목차(넓은 화면): 글 목록 아래에 쪽 목차를 세로 단계로 둔다 */
+.v4-rail{display:none}
+@media screen and (min-width:1280px){
+html.v4-pages .v4-rail{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+html.v4-pages .v4-rail[hidden]{display:none}
+.v4-today{display:none}
+.v4-steps,.v4-today{flex-direction:column;padding:16px 12px 10px;border:1px solid var(--line);border-radius:22px;background:#fff}
+.v4-steps{display:flex}
+.v4-rail h4{margin:0 6px 6px;font-size:13px;font-weight:800;color:var(--ink-3)}
+.v4-rail ol,.v4-rail ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.v4-steps li{position:relative;display:flex;flex:1 1 auto;min-height:54px}
+.v4-steps li:not(:last-child)::after{content:'';position:absolute;left:23px;top:calc(50% + 18px);height:calc(100% - 36px);width:2px;border-radius:2px;background:var(--line)}
+.v4-rail button{width:100%;border:0;border-radius:14px;background:transparent;color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+.v4-rail button:hover{background:#F3F1EE}
+.v4-steps button{display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:12px;align-content:center;padding:6px 10px}
+.v4-steps button>span{grid-row:1/span 2;align-self:center;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel-2);color:var(--ink-3);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.v4-steps button>b{font-size:14.5px;font-weight:650;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4-steps button>small{font-size:12px;line-height:1.4;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v4-steps button.v4-done>span{background:var(--v3-soft);color:var(--v3-deep)}
+.v4-rail button[aria-current=true],.v4-rail button[aria-current=true]:hover{background:var(--v3-soft)}
+.v4-steps button[aria-current=true]>span{background:var(--v3-deep);color:#fff}
+.v4-steps button[aria-current=true]>b{font-weight:800;color:var(--v3-deep)}
+.v4-today li+li{margin-top:2px}
+.v4-today button{display:flex;flex-direction:column;gap:3px;padding:10px 10px 11px}
+.v4-today button>small{font-size:11.5px;font-weight:700;color:var(--ink-3)}
+.v4-today button>b{font-size:14px;font-weight:650;line-height:1.45;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v4-today button[aria-current=true]{box-shadow:inset 3px 0 0 var(--v3-app)}
+.v4-today button[aria-current=true]>small{color:var(--v3-deep)}
+.v4-today button[aria-current=true]>b{font-weight:800}
+html.v4-pages .v4-toc,html.v4-pages .v4-totoc{display:none}
+}
+/* 한 화면 구성(넓고 충분히 높은 화면): 네 단의 위아래를 맞추고, 글은 카드 안에서 넘겨 읽는다 */
+@media screen and (min-width:1900px) and (min-height:820px){
+html.v4-pages{--v4-h:calc(100vh - 124px)}
+html.v4-pages .wrap{padding-bottom:0}
+html.v4-pages .v3-layout{height:calc(var(--v4-h) + 6px);align-items:stretch}
+html.v4-pages .footer{align-items:center;height:30px;margin-top:10px;padding-top:0;border-top:0;white-space:nowrap}
+html.v4-pages .footer br{display:none}
+html.v4-pages .footer .author{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html.v4-pages .v3-list{position:static;top:auto;display:flex;flex-direction:column;height:var(--v4-h);max-height:none;min-height:0;padding:0;overflow:visible}
+html.v4-pages .v3-list:has(.v4-rail:not([hidden]))>.v3-li{display:none}
+html.v4-pages .v4-rail{flex:1 1 auto;min-height:0;margin-top:0}
+html.v4-pages .v4-today{display:flex;flex:none}
+html.v4-pages .v4-steps{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin}
+html.v4-pages #content{height:var(--v4-h);min-height:0;align-items:stretch;grid-template-rows:auto minmax(0,1fr);row-gap:24px}
+html.v4-pages #content>.specialty-section.v3-on{display:flex!important;flex-direction:column;min-height:0;margin-bottom:0}
+html.v4-pages #content>.specialty-section.v3-on>*{flex:none}
+html.v4-pages #content>.specialty-section.v3-on>.sp-head,html.v4-pages #content>.specialty-section.v3-on>.v4-papers{display:none}
+html.v4-pages #content>.specialty-section.v3-on>.article-list{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
+html.v4-pages.v3-deck .article-list::before,html.v4-pages.v3-deck .article-list::after{display:none}
+html.v4-pages .article-list>details.item.v3-cur{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:24px 24px 0 0}
+html.v4-pages .article-list>.v3-decknav{position:static;flex:none}
+html.v4-pages #content>#podcast-listen{align-self:start;margin:0}
+html.v4-pages #content:has(>.learning-grid.v3-on)>#podcast-listen{grid-column:1/-1}
+html.v4-pages #content>.learning-grid,html.v4-pages.v3-deck #content>.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch;min-height:0;margin-top:0}
+html.v4-pages .learning-grid>.review-section{display:flex;flex-direction:column;min-height:0;margin-top:0}
+@media(max-width:2399.98px){html.v4-pages #content:not(:has(>.learning-grid.v3-on))>.learning-grid{display:block;overflow-y:auto;scrollbar-width:thin}html.v4-pages #content:not(:has(>.learning-grid.v3-on))>.learning-grid>.review-section{display:block}html.v4-pages #content:not(:has(>.learning-grid.v3-on))>.learning-grid>.review-section+.review-section{margin-top:24px}}
+html.v4-pages .learning-grid>.review-section>.section-heading{flex:none}
+html.v4-pages #self-check{overflow-y:auto;scrollbar-width:thin}
+html.v4-pages #self-check>.quiz{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;margin-bottom:0}
+html.v4-pages #self-check>.quiz+.quiz{margin-top:12px}
+html.v4-pages #recall-card>.recall{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+html.v4-pages #recall-card>.recall::details-content{flex:1 1 auto;display:flex;flex-direction:column}
+html.v4-pages #recall-card>.recall ul{flex:1 1 auto;display:flex;flex-direction:column}
+html.v4-pages #recall-card>.recall li{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center}
+html.v4-pages #recall-card>.recall li:before{top:50%;margin-top:-3px}
+html.v4-pages .v3-side{height:var(--v4-h);min-height:0}
+html.v4-pages .v3-side .v3-sheet{display:flex;flex-direction:column;height:var(--v4-h)}
+html.v4-pages .v3-side .calendar{flex:none}
+html.v4-pages .v3-side .v3-recent{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:thin}
+html.v4-pages .v3-side .v3-recent-list{flex:1 1 auto;display:flex;flex-direction:column}
+html.v4-pages .v3-side .v3-recent-list li{flex:1 1 auto;display:flex}
+html.v4-pages .v3-side .v3-recent-list li:nth-child(n+4){display:flex}
+}
+.v3-recent-list li:nth-child(n+4){display:none}
 @media print{html.v4-pages .v4-off{display:block!important}.v4-pagehead,.v4-toc,.v4-audio,.v4-papers{display:none!important}}
 </style>
 <script>
@@ -1598,6 +1673,17 @@ const REVIEW=['제목과 요약','선정 근거','기전','진단','치료','적
 const AT_PAPER={'요약':0,'핵심 요약':0,'중요도 점수':1,'선정 근거':1,'왜 이 연구':2,'연구 배경과 소개':2,'기전':2,'어떤 연구':3,'대상·설계':3,'연구 방법':3,'진단':3,'초록':4,'주요 결과':4,'주요 결과와 신장 안전성':4,'한눈에 보기':4,'결과':4,'치료':4};
 const AT_REVIEW={'요약':0,'핵심 요약':0,'중요도 점수':1,'선정 근거':1,'기전':2,'진단':3,'치료':4};
 const page=new WeakMap();
+const HINT={'제목과 요약':'다섯 줄 요약과 한 장 그림','선정 근거':'고른 이유와 중요도 점수','연구 배경과 소개':'무엇이 빈칸이었나','연구 방법':'설계, 대상, 평가변수','결과':'수치와 그림','결론과 임상 적용':'진료에서 달라지는 것','오디오':'이 글 듣기와 출처','기전':'병이 생기는 길','진단':'어떻게 확인하나','치료':'무엇을 쓰나','적용과 주의':'진료에 옮길 때'};
+// 넓은 화면의 왼쪽 단: 오늘의 글과 쪽 목차. 글 목록(#v3-list) 아래에 두고, 목록이 다시 그려지면 다시 붙인다.
+function rail(it){
+  const list=$('#v3-list');if(!list)return;let el=$('#v4-rail');
+  if(!el){el=document.createElement('div');el.id='v4-rail';el.className='v4-rail';el.innerHTML='<nav class="v4-today" aria-label="오늘의 글"></nav><nav class="v4-steps" aria-label="이 글의 목차"></nav>';}
+  if(el.parentNode!==list||list.lastElementChild!==el)list.appendChild(el);
+  const ok=!!(it&&it._v4);if(el.hidden===ok)el.hidden=!ok;if(!ok)return;
+  const i=page.get(it)||0;
+  putHTML($('.v4-today',el),'<h4>오늘의 글</h4><ul>'+$$('details.item',content).map(x=>{const meta=(($('.v3-meta',x)||{}).textContent||'').trim(),title=(($('.item-headline',x)||{}).textContent||'').replace(/\u00a0/g,' ').trim();return '<li><button type="button" data-v4-item="'+esc(x.id)+'"'+(x===it?' aria-current="true"':'')+'><small>'+esc(meta)+'</small><b>'+esc(title)+'</b></button></li>';}).join('')+'</ul>');
+  putHTML($('.v4-steps',el),'<h4>목차</h4><ol>'+it._v4.pages.map((p,k)=>'<li><button type="button" data-v4-go="'+k+'"'+(k===i?' aria-current="true"':'')+(k<i?' class="v4-done"':'')+'><span>'+(k+1)+'</span><b>'+esc(p.title)+'</b><small>'+esc(HINT[p.title]||'')+'</small></button></li>').join('')+'</ol>');
+}
 // 같은 내용이면 다시 쓰지 않는다(지켜보는 쪽이 제 변경에 다시 반응하지 않게).
 const put=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text;};
 const putHTML=(el,html)=>{if(el&&el._v4h!==html){el._v4h=html;el.innerHTML=html;}};
@@ -1636,6 +1722,7 @@ function show(it,i,scroll){
   it.classList.toggle('v4-inner',i>0);
   $$('.v4-toc button',it).forEach((b,k)=>{if(k===i)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
   if(v.pages[i].els.includes(v.audio))fillAudio(it);
+  if(it.scrollTop)it.scrollTop=0;
   sync();
   if(scroll){const sec=it.closest('.specialty-section')||it,top=sec.getBoundingClientRect().top,pad=parseFloat(getComputedStyle(root).scrollPaddingTop)||90;if(top<pad-2||top>innerHeight*0.5)sec.scrollIntoView({block:'start'});}
 }
@@ -1651,6 +1738,7 @@ function sync(){
     if(bar)bar.style.width=((i+1)/n*100)+'%';
   }
   $$('.v4-papers button',content).forEach(b=>{if(it&&b.dataset.v4Item===it.id)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');});
+  rail(it);
 }
 function papers(){
   $$('.specialty-section',content).forEach(sec=>{
@@ -1668,7 +1756,7 @@ window.render=function(){const r=_render.apply(this,arguments);setup();return r;
 // 넘기기 단추: 글 안에서는 쪽을 넘기고, 처음·끝에서는 앞뒤 글로 간다.
 document.addEventListener('click',e=>{
   const go=e.target.closest&&e.target.closest('[data-v4-go]');
-  if(go){const it=go.closest('details.item');if(it){e.preventDefault();show(it,+go.dataset.v4Go,true);}return;}
+  if(go){const it=go.closest('details.item')||current();if(it){e.preventDefault();show(it,+go.dataset.v4Go,true);}return;}
   const pick=e.target.closest&&e.target.closest('[data-v4-item]');
   if(pick){e.preventDefault();location.hash='#'+pick.dataset.v4Item;return;}
   const play=e.target.closest&&e.target.closest('.v4-play');
