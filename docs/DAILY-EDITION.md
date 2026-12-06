@@ -18,9 +18,9 @@
 1. **Day 확인.** `python3 -c "import datetime,sys;d=datetime.date.fromisoformat(sys.argv[1]);print((d-datetime.date(2026,5,9)).days%3+1)" <날짜>`
    - Day 1 신장·내분비·심혈관 / Day 2 감염·호흡기·소화기 / Day 3 가정의학·류마티스·정신건강·노인
    - 파일 이름은 `briefings/<날짜>-day<N>.md`. 이미 있으면 새로 만들지 않고 빠진 것만 채운다.
-2. **후보 찾기.** 과목마다 PubMed에서 최근 6개월의 무작위 시험, 메타분석, 진료지침을 찾는다. NEJM, Lancet, JAMA, BMJ, Annals와 과목 대표 저널(JASN, Kidney Int, Circulation, Gut, CID, AJRCCM 등)을 먼저 본다.
+2. **후보 찾기.** 과목마다 PubMed에서 최근 6개월의 무작위 시험, 메타분석, 진료지침을 찾는다. 6개월은 온라인 첫 공개일(epub)로 센다(`EDITORIAL-PRINCIPLES.md` §1). 이미 게시한 회차는 이 기준으로 고치지 않는다. NEJM, Lancet, JAMA, BMJ, Annals와 과목 대표 저널(JASN, Kidney Int, Circulation, Gut, CID, AJRCCM 등)을 먼저 본다.
 3. **중복 확인.** `grep -rln "<PMID>\|<시험명>\|<NCT 번호>" briefings/`로 최근 90일 회차에 없는지 본다. 같은 약의 다른 시험을 다룬 적이 있으면 선정 근거에 적는다.
-4. **고르기.** 과목당 한 편. `EDITORIAL-PRINCIPLES.md`의 필수조건 네 가지와 100점표로 정한다. 70점 이상이 없으면 55~69점 후보를 "대체 후보"라고 밝히고 싣는다. 전문을 읽을 수 있는 논문(PMC)을 먼저 고른다. "(다시 정리)" 대기열은 싣지 않는다.
+4. **고르기.** 과목당 한 편. `EDITORIAL-PRINCIPLES.md`의 필수조건 네 가지와 100점표로 정한다. 70점 이상이 없으면 55~69점 후보를 "대체 후보"라고 밝히고 싣는다. 전문을 읽을 수 있는 논문(PMC)을 먼저 고른다. "(다시 정리)" 대기열은 싣지 않는다. 예외: 2026-12-08 Day 1에 STEP-HFpEF·CONFIDENCE "(다시 정리)"를 싣는다(병우님 허락).
 5. **읽기.** PMC 전문이 있으면 전문을, 없으면 초록과 학회·저널 보도자료, 임상시험 등록 정보를 읽는다. 대상 기준, 군별 인원, 1차·2차 결과의 값과 신뢰구간, 안전성, 연구비 출처를 적어 둔다.
 6. **원고.** `docs/BRIEFING-TEMPLATE.md`의 쪽 구성대로 쓴다. 논문 한 편은 본문 4,000~7,000자.
    - 결과 쪽에는 결과를 읽는 법(위약군 변화, 절대 차이, 평가 시점의 뜻)을 한두 문단 넣는다.

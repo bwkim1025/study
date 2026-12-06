@@ -247,11 +247,16 @@ REWRITE_QUEUE: dict[date, dict[str, tuple[tuple[str, ...], ...]]] = {
         "ENDOCRINOLOGY": _trial("SURMOUNT-5"),
         "CARDIOLOGY": _trial("CHAMPION-AF"),
     },
+    # 병우님 2026-12-06 20:23 KST: 이날 Day 1에 CONFIDENCE(신장)·STEP-HFpEF(심혈관)
+    # (다시 정리)를 싣는다. 신장 칸은 하나라 CONVINCE·Cochrane 대류투석과
+    # CONFIDENCE는 같은 칸의 허용 시험이고, 둘을 한 회차에 같이 넣지는 않는다.
     date(2026, 12, 8): {
         "NEPHROLOGY": (
             _trial("CONVINCE")[0],
             (r"Cochrane|코크란", r"대류"),
+            _trial("CONFIDENCE")[0],
         ),
+        "CARDIOLOGY": _trial("STEP-HFpEF"),
     },
     date(2026, 12, 11): {"NEPHROLOGY": _trial("ALIGN")},
     date(2026, 12, 14): {"NEPHROLOGY": _trial("VISIONARY")},
@@ -768,6 +773,29 @@ def check_rewrite_examples() -> None:
         _day1(date(2026, 12, 8), [new_n, ("paper", "Cochrane 대류투석 (다시 정리)")], [new_e], [new_c]),
         1,
         date(2026, 12, 8),
+    )
+    _expect_ok(
+        "예시 2026-12-08: CONFIDENCE·STEP-HFpEF (다시 정리)는 병우님 허락으로 통과",
+        _day1(
+            date(2026, 12, 8),
+            [new_n, ("paper", "CONFIDENCE (다시 정리)")],
+            [new_e],
+            [new_c, ("paper", "STEP-HFpEF (다시 정리)")],
+        ),
+        1,
+        date(2026, 12, 8),
+    )
+    _expect_has(
+        "예시 2026-12-08: 신장 칸에 STEP-HFpEF를 넣으면 거절",
+        _day1(
+            date(2026, 12, 8),
+            [new_n, ("paper", "STEP-HFpEF (다시 정리)")],
+            [new_e],
+            [new_c],
+        ),
+        1,
+        date(2026, 12, 8),
+        "대기열 시험이 아님",
     )
     _expect_has(
         "예시 2026-12-08: 내분비 재정리 칸은 없음",
