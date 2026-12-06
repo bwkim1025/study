@@ -445,6 +445,42 @@
           "id": "item-GASTROENTEROLOGY-0"
         }
       ]
+    },
+    "2026-12-07": {
+      "date": "2026-12-07",
+      "title": "땡이네 공부 · 2026-12-07",
+      "audio": "assets/daily-audio/2026-12-07-study.mp3",
+      "durationSec": 724,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "ATTAIN-OSA · 먹는 GLP-1 약과 수면무호흡",
+          "group": "FAMILY",
+          "label": "가정의학",
+          "id": "item-FAMILY-0"
+        },
+        {
+          "start": 181.64,
+          "title": "BSR 2026 지침 · 자가면역 질환의 간질성 폐질환",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스",
+          "id": "item-RHEUMATOLOGY-0"
+        },
+        {
+          "start": 366.23,
+          "title": "저항 운동과 우울 증상 · 무작위 시험 80편 메타분석",
+          "group": "PSYCHIATRY",
+          "label": "정신건강",
+          "id": "item-PSYCHIATRY-0"
+        },
+        {
+          "start": 540.12,
+          "title": "GOAL · 노쇠한 고령 CKD 환자에게 노인포괄평가 한 번",
+          "group": "GERIATRICS",
+          "label": "노인",
+          "id": "item-GERIATRICS-0"
+        }
+      ]
     }
   }
 }
