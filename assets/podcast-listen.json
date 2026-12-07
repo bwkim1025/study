@@ -481,6 +481,35 @@
           "id": "item-GERIATRICS-0"
         }
       ]
+    },
+    "2026-12-08": {
+      "date": "2026-12-08",
+      "title": "땡이네 공부 · 2026-12-08",
+      "audio": "assets/daily-audio/2026-12-08-study.mp3",
+      "durationSec": 578,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "원적외선 치료 · 동정맥루 중재를 줄이지 못했다",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-0"
+        },
+        {
+          "start": 176.84,
+          "title": "혈액투석 중 실시간 연속혈당측정 · 고혈당 시간이 줄었다",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비",
+          "id": "item-ENDOCRINOLOGY-0"
+        },
+        {
+          "start": 375.86,
+          "title": "PROGRESS · 중등도 대동맥판협착에 TAVR을 먼저 하면",
+          "group": "CARDIOLOGY",
+          "label": "심혈관",
+          "id": "item-CARDIOLOGY-0"
+        }
+      ]
     }
   }
 }
