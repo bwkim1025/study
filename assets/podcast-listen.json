@@ -510,6 +510,35 @@
           "id": "item-CARDIOLOGY-0"
         }
       ]
+    },
+    "2026-12-09": {
+      "date": "2026-12-09",
+      "title": "땡이네 공부 · 2026-12-09",
+      "audio": "assets/daily-audio/2026-12-09-study.mp3",
+      "durationSec": 566,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "STOP-Vanc · 폐렴 의심 중환자의 MRSA 비강 PCR",
+          "group": "INFECTIOUS",
+          "label": "감염",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 193.54,
+          "title": "SPECTACULAR · 폐색전 의심에 SPECT 환기관류 스캔",
+          "group": "PULMONOLOGY",
+          "label": "호흡기",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 378.59,
+          "title": "급성 간부전 뇌부종 · CRRT를 12시간 안에 시작하면",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기",
+          "id": "item-GASTROENTEROLOGY-0"
+        }
+      ]
     }
   }
 }
