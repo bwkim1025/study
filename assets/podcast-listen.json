@@ -539,6 +539,42 @@
           "id": "item-GASTROENTEROLOGY-0"
         }
       ]
+    },
+    "2026-12-10": {
+      "date": "2026-12-10",
+      "title": "땡이네 공부 · 2026-12-10",
+      "audio": "assets/daily-audio/2026-12-10-study.mp3",
+      "durationSec": 794,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "SIMPLE · 가정혈압 원격 관리와 복합제 배송",
+          "group": "FAMILY",
+          "label": "가정의학",
+          "id": "item-FAMILY-0"
+        },
+        {
+          "start": 201.37,
+          "title": "로사르탄의 요산 저하 효과 · 위약 대조 시험 6편 메타분석",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스",
+          "id": "item-RHEUMATOLOGY-0"
+        },
+        {
+          "start": 394.79,
+          "title": "Cochrane 고찰 · 혈액투석 중 음악 듣기와 우울",
+          "group": "PSYCHIATRY",
+          "label": "정신건강",
+          "id": "item-PSYCHIATRY-0"
+        },
+        {
+          "start": 595.32,
+          "title": "HYPE · 고령자 수면제 줄이기, 상담 도구의 효과",
+          "group": "GERIATRICS",
+          "label": "노인",
+          "id": "item-GERIATRICS-0"
+        }
+      ]
     }
   }
 }
