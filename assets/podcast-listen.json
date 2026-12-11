@@ -604,6 +604,35 @@
           "id": "item-CARDIOLOGY-0"
         }
       ]
+    },
+    "2026-12-12": {
+      "date": "2026-12-12",
+      "title": "땡이네 공부 · 2026-12-12",
+      "audio": "assets/daily-audio/2026-12-12-study.mp3",
+      "durationSec": 568,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "CEFMEC · ESBL 대장균 균혈증에 세프메타졸",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 196.42,
+          "title": "PRINCE-SSP · 이차성 자연기흉에 흉관 대신 바늘 흡인",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 383.44,
+          "title": "VEDS · 지방간의 비타민 E, 200 IU로도 될까",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기내과",
+          "id": "item-GASTROENTEROLOGY-0"
+        }
+      ]
     }
   }
 }
