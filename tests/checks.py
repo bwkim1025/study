@@ -828,12 +828,49 @@ def check_rewrite_examples() -> None:
     )
 
 
+# --- 동등 오독 표현 경고 (경고만, 실패로 세지 않는다) -------------------------------------------
+# '유의한 차이 없음·신뢰구간이 0을 걸침'을 '같다·같았다'로 쓰면 동등하다는 뜻으로 읽힌다.
+# 동등성 검정을 한 연구가 아니면 '유의한 차이가 없었다(P=…)'로 쓴다. 최신 회차 3개만 본다.
+EQUIV_PRED = re.compile(r"같(?:았(?:다|고|지만|으나|음|던)|다|고|지만|으나|음|습니다|았습니다)")
+EQUIV_STAT = re.compile(r"P\s*[=<>≤≥]|P값|유의|신뢰구간|CI|차이|조절률|비율|사망|위험|효과|결과|[0-9]\s*(?:%|대)\s*[0-9]")
+EQUIV_SKIP = re.compile(r"방향")
+
+
+def equivalence_hits(text: str) -> list[tuple[int, str]]:
+    hits: list[tuple[int, str]] = []
+    for n, line in enumerate(text.splitlines(), 1):
+        for m in EQUIV_PRED.finditer(line):
+            if not EQUIV_STAT.search(line[max(0, m.start() - 70): m.end() + 30]):
+                continue
+            if EQUIV_SKIP.search(line[max(0, m.start() - 30): m.end()]):
+                continue
+            a, b = max(0, m.start() - 40), min(len(line), m.end() + 20)
+            hits.append((n, ("…" if a else "") + line[a:b] + ("…" if b < len(line) else "")))
+            break
+    return hits
+
+
+def check_equivalence_wording(latest: int = 3) -> None:
+    files = sorted(
+        (p for p in (ROOT / "briefings").glob("*.md") if BRIEFING_PAT.match(p.name)),
+        key=lambda p: p.name,
+    )[-latest:]
+    total = 0
+    for path in files:
+        for n, ctx in equivalence_hits(path.read_text(encoding="utf-8")):
+            total += 1
+            warn(f"동등 오독 표현 {path.name}:{n} 「{ctx}」 → '같다'는 동등하다는 뜻으로 읽힌다. 유의한 차이가 없었다(P=…)로 쓸지 확인")
+    if total == 0:
+        ok(f"동등 오독 표현 경고 없음(최신 {len(files)}회차)")
+
+
 def main() -> int:
     check_inline_scripts()
     check_manifest()
     check_sw()
     check_briefings()
     check_one_item_format()
+    check_equivalence_wording()
     print()
     print(f"summary: PASS={PASS} FAIL={FAIL} WARN={WARN}")
     return 1 if FAIL else 0
