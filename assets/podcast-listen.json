@@ -633,6 +633,42 @@
           "id": "item-GASTROENTEROLOGY-0"
         }
       ]
+    },
+    "2026-12-13": {
+      "date": "2026-12-13",
+      "title": "땡이네 공부 · 2026-12-13",
+      "audio": "assets/daily-audio/2026-12-13-study.mp3",
+      "durationSec": 1113,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "딜리시 · 지중해식 감량 상담과 상용 프로그램, 이 년 뒤 체중은 같았다",
+          "group": "FAMILY",
+          "label": "가정의학",
+          "id": "item-FAMILY-0"
+        },
+        {
+          "start": 283.81,
+          "title": "루푸스신염 유도 치료, 셋째 약은 무엇을 더할까",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스",
+          "id": "item-RHEUMATOLOGY-0"
+        },
+        {
+          "start": 558.11,
+          "title": "병원 사례관리와 자살 위험, 국내 여섯 병원 시험",
+          "group": "PSYCHIATRY",
+          "label": "정신건강",
+          "id": "item-PSYCHIATRY-0"
+        },
+        {
+          "start": 840.41,
+          "title": "병원 낙상과 이탈 알람, 무작위 연구로는 효과가 없었다",
+          "group": "GERIATRICS",
+          "label": "노인",
+          "id": "item-GERIATRICS-0"
+        }
+      ]
     }
   }
 }
