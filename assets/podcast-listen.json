@@ -669,6 +669,35 @@
           "id": "item-GERIATRICS-0"
         }
       ]
+    },
+    "2026-12-14": {
+      "date": "2026-12-14",
+      "title": "땡이네 공부 · 2026-12-14",
+      "audio": "assets/daily-audio/2026-12-14-study.mp3",
+      "durationSec": 655,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "중환자 산증의 중탄산 · 사망은 그대로, 투석은 줄었다",
+          "group": "NEPHROLOGY",
+          "label": "신장내과",
+          "id": "item-NEPHROLOGY-0"
+        },
+        {
+          "start": 233.53,
+          "title": "eGFR 30 미만의 메트포르민 · 코호트 10편 메타분석",
+          "group": "ENDOCRINOLOGY",
+          "label": "내분비",
+          "id": "item-ENDOCRINOLOGY-0"
+        },
+        {
+          "start": 440.03,
+          "title": "ISCHEMIA-CKD EXTEND · 진행 콩팥병의 관상동맥 시술, 8년 사망",
+          "group": "CARDIOLOGY",
+          "label": "심혈관",
+          "id": "item-CARDIOLOGY-0"
+        }
+      ]
     }
   }
 }
