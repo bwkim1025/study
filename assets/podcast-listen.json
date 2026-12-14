@@ -698,6 +698,35 @@
           "id": "item-CARDIOLOGY-0"
         }
       ]
+    },
+    "2026-12-15": {
+      "date": "2026-12-15",
+      "title": "땡이네 공부 · 2026-12-15",
+      "audio": "assets/daily-audio/2026-12-15-study.mp3",
+      "durationSec": 642,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "ENHANCE-1 · 복잡성 요로감염에 세페핌-지데박탐",
+          "group": "INFECTIOUS",
+          "label": "감염내과",
+          "id": "item-INFECTIOUS-0"
+        },
+        {
+          "start": 217.35,
+          "title": "OBERON·TITANIA · 악화가 잦은 COPD에 토조라키맙",
+          "group": "PULMONOLOGY",
+          "label": "호흡기내과",
+          "id": "item-PULMONOLOGY-0"
+        },
+        {
+          "start": 422.58,
+          "title": "알부민 메타분석 · 간경변에서 적응증마다 달랐다",
+          "group": "GASTROENTEROLOGY",
+          "label": "소화기내과",
+          "id": "item-GASTROENTEROLOGY-0"
+        }
+      ]
     }
   }
 }
