@@ -727,6 +727,42 @@
           "id": "item-GASTROENTEROLOGY-0"
         }
       ]
+    },
+    "2026-12-16": {
+      "date": "2026-12-16",
+      "title": "땡이네 공부 · 2026-12-16",
+      "audio": "assets/daily-audio/2026-12-16-study.mp3",
+      "durationSec": 784,
+      "chapters": [
+        {
+          "start": 0.0,
+          "title": "독감 백신 효과, 이십 년 치를 합치면 사십 퍼센트쯤",
+          "group": "FAMILY",
+          "label": "가정의학",
+          "id": "item-FAMILY-0"
+        },
+        {
+          "start": 198.63,
+          "title": "루푸스 치료 목표에 들면 손상과 악화가 얼마나 줄어드나",
+          "group": "RHEUMATOLOGY",
+          "label": "류마티스",
+          "id": "item-RHEUMATOLOGY-0"
+        },
+        {
+          "start": 389.82,
+          "title": "우울증에 약을 얹을 때, 리튬의 근거는 생각보다 얇았다",
+          "group": "PSYCHIATRY",
+          "label": "정신건강",
+          "id": "item-PSYCHIATRY-0"
+        },
+        {
+          "start": 594.12,
+          "title": "인투모브, 책자와 교육만으로는 입원 환자가 움직이지 않았다",
+          "group": "GERIATRICS",
+          "label": "노인",
+          "id": "item-GERIATRICS-0"
+        }
+      ]
     }
   }
 }
