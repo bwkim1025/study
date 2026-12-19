@@ -1,0 +1,48 @@
+name: Gemini Flash TTS authentication check
+on:
+  push:
+    branches: ['test/gemini-flash-tts-auth-20261220']
+    paths: ['.github/workflows/check-gemini-flash-tts.yml']
+permissions: {}
+jobs:
+  verify:
+    if: github.actor == 'bwkim1025' && github.repository_owner == 'bwkim1025'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Google API access without publishing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        shell: python
+        run: |
+          import http.client, json, os, re
+          key = os.environ.pop('GEMINI_API_KEY', '')
+          if not key:
+              raise SystemExit('CHECK secret missing')
+          model = 'gemini-3.8-flash-tts'
+          def call(path):
+              c = http.client.HTTPSConnection('generativelanguage.googleapis.com', timeout=65)
+              try:
+                  c.request('GET', '/v1beta/' + path, headers={'x-goog-api-key':key, 'Content-Type':'application/json'})
+                  r = c.getresponse()
+                  data = json.loads(r.read())
+                  print('CHECK', path, r.status)
+                  if r.status != 200:
+                      e = data.get('error', {})
+                      reasons = [e.get('status', '')] + [d.get('reason','') for d in e.get('details', [])]
+                      print('CHECK reasons', [x for x in reasons if re.fullmatch('[A-Z_]{2,65}', x)])
+                  return r.status, data
+              finally:
+                  c.close()
+          code, info = call('models/' + model)
+          accessible = code == 200 and info.get('name') in ('models/' + model, model)
+          if not accessible:
+              if code not in (400, 404, 405):
+                  raise SystemExit('CHECK model metadata failed')
+              status, page = call('models?pageSize=1000')
+              names = [m['name'] for m in page.get('models',[]) if re.fullmatch(r'models/gemini-[a-z0-9.-]*tts[a-z0-9.-]*',m.get('name',''))]
+              print('CHECK visible TTS models', names[:15])
+              accessible = status == 200 and 'models/' + model in names
+          if not accessible:
+              raise SystemExit('CHECK requested model unavailable')
+          print('CHECK model verified', model)
