@@ -32,10 +32,21 @@
     'M2 12h5l3-8 4 16 3-8h5', 'M12 21C2 14 1 9 4 6c2-2 5-2 8 1 3-3 6-3 8-1 3 3 2 8-8 15Z',
     'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z'
   ];
+  // The deck reveals its active link before our glyphs change the widths.
+  // Adjust only the horizontal strip, never the article's reading position.
+  function revealActive(nav) {
+    const link = nav.querySelector('a[aria-current="true"]');
+    if (!link || !nav.isConnected || nav.scrollWidth <= nav.clientWidth) return;
+    const box = nav.getBoundingClientRect(), active = link.getBoundingClientRect();
+    if (active.left < box.left) nav.scrollLeft += active.left - box.left - 12;
+    else if (active.right > box.right) nav.scrollLeft += active.right - box.right + 12;
+  }
   function decorateNav(nav) {
     if (!nav) return;
+    let changed = false;
     Array.from(nav.querySelectorAll('a')).forEach((a,i) => {
       if (a.querySelector('.rd-glyph')) return;
+      changed = true;
       const name = a.getAttribute('href');
       const idx = name==='#self-check' ? 4 : name==='#recall-card' ? 5 : i%4;
       const el = make('span','rd-glyph rd-tone-'+idx);
@@ -43,7 +54,12 @@
       el.append(icon([...marks,'M4 12l5 5L20 6',pin][idx]));
       a.prepend(el);
     });
+    if (changed) {
+      revealActive(nav);
+      document.fonts?.ready.then(() => revealActive(nav));
+    }
   }
+  window.addEventListener('resize', () => document.querySelectorAll('.specialty-nav').forEach(revealActive));
   // Only add a bar where the manuscript explicitly supplies both values.
   function scores(block) {
     if (block.dataset.rdScore) return;
@@ -98,7 +114,8 @@
     }
     for (const [i,n] of notes.entries()) {
       const original=n.textContent.trim();
-      const marker=make('span','rd-note-no',pad(i+1));
+      const marker=make('span','rd-note-no');
+      marker.dataset.number=pad(i+1);
       marker.setAttribute('aria-hidden','true');
       const b=button('rd-pin');
       b.setAttribute('aria-label', (i+1)+'번 복습 항목 책갈피');

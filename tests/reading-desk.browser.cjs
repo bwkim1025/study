@@ -75,6 +75,18 @@ async function check(browser, width) {
     assert.equal(await count(), 0);
     await all.click();
     assert.equal(await count(), original);
+    // Direct links can select the last chip before the icons or the reading font load.
+    await p.goto(base + '#recall-card');
+    await p.locator('.rd-pin').first().waitFor();
+    await p.evaluate(() => document.fonts.ready);
+    const active = p.locator('.specialty-nav a[aria-current=true]:visible');
+    assert.equal(await active.getAttribute('href'), '#recall-card');
+    const bounds = await active.evaluate(el => {
+      const r = el.getBoundingClientRect(), nav = el.parentElement.getBoundingClientRect();
+      return [r.left, r.right, nav.left, nav.right];
+    });
+    assert.ok(bounds[0] >= bounds[2] - 1 && bounds[1] <= bounds[3] + 1, JSON.stringify(bounds));
+    await fit();
     assert.deepEqual(errors, []);
     console.log('PASS',width);
   } finally { await ctx.close(); }
