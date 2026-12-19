@@ -1605,7 +1605,7 @@ html.v4-pages .item-summary,html.v4-pages .item-headline{text-wrap:balance}
 html.v4-pages .block p,html.v4-pages .block li{text-wrap:pretty}
 html.v4-pages .v3-prog{cursor:pointer}
 html.v4-pages .v3-prog-t span{font-weight:600}
-@media print{html.v4-pages .v4-off{display:block!important}.v4-pagehead,.v4-toc,.v4-audio,.v4-papers{display:none!important}}
+@media print{html.v4-pages .v4-off:not([hidden]){display:block!important}.v4-pagehead,.v4-toc,.v4-audio,.v4-papers{display:none!important}}
 </style>
 <script>
 (function(){
@@ -1633,14 +1633,20 @@ function completeSteps(blocks,groups,names,tail,audio){
     const el=document.createElement('div');el.className='v4-notice';
     el.textContent=(edition?edition+' 발행 · ':'')+message;
     if(link){const a=document.createElement('a');a.href='#self-check';a.textContent='이 회차의 셀프 체크로 이동 →';el.append(a);}
-    blocks.append(el);groups[i].push(el);
+    blocks.append(el);groups[i].push(el);return el;
   }
   if(!names.includes('임상 질문'))notice(0,'별도 임상 질문이 없어 원고의 제목과 요약을 표시합니다.');
   if(!names.some(n=>['연구 방법','환자군·연구 설계','대상·설계','어떤 연구'].includes(n)))notice(1,'원고에 환자군과 연구 설계를 따로 설명한 문단이 없습니다.');
   const figures=groups[2].flatMap(el=>$$('[data-visual-type]',el));
   const charts=figures.filter(el=>['event-bars','effect-ci','comparison-bars','paper-glance','trial-summary'].includes(el.dataset.visualType));
-  if(!charts.length)notice(2,'표시 가능한 결과 그래프가 없습니다. 원고의 수치와 출처를 확인하세요.');
-  else if(charts.some(el=>el.dataset.visualType!=='event-bars')&&!names.includes('결과 해석 기준'))
+  if(!charts.length){
+    const images=groups[2].filter(el=>el.classList.contains('v4-chart'))
+      .flatMap(el=>$$('.study-illustration img',el));
+    const missing=notice(2,'표시 가능한 결과 그래프가 없습니다. 원고의 수치와 출처를 확인하세요.');
+    const update=()=>{missing.hidden=images.some(img=>img.complete&&img.naturalWidth>0);};
+    images.forEach(img=>{img.addEventListener('load',update);img.addEventListener('error',update);});
+    update();
+  }else if(charts.some(el=>el.dataset.visualType!=='event-bars')&&!names.includes('결과 해석 기준'))
     notice(2,'그래프에 분모나 관찰 기간이 생략될 수 있습니다. 원문의 비교군과 산출 기준을 확인하세요.');
   if(!tail.length)notice(2,'원고에 별도의 출처 문단이 없습니다.');
   if(!groups[3].length)notice(3,'원고에 부작용·한계 문단이 없습니다. 안전성은 원문에서 확인하세요.');
