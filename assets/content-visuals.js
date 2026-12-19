@@ -169,7 +169,7 @@
       const from=Math.min(zero,x(r.value)),width=Math.abs(x(r.value)-zero);
       let grid='';for(let tick=0;tick<=4;tick++)grid+=line(150*tick,0,32);
       const label=r.label+': '+fmt(r.value)+' '+unit+(events?' ('+r.events+'/'+r.denominator+')':'');
-      return '<div class="cv-bar-row"><div class="cv-data-line"><strong>'+esc(r.label)+'</strong><span><b>'+esc(fmt(r.value))+'</b> '+esc(unit)+(events?'<small>'+r.events+' / '+r.denominator+'명</small>':'')+'</span></div>'+svg(grid+'<rect class="cv-bar" x="'+coord(from)+'" y="9" width="'+coord(Math.max(width,3))+'" height="14" rx="4"/>'+line(zero,0,32,'cv-zero'),label)+'</div>';
+      return '<div class="cv-bar-row"><div class="cv-data-line"><strong>'+esc(r.label)+'</strong><span><b>'+esc(fmt(r.value))+'</b> '+esc(unit)+(events?'<small>'+r.events+' / '+r.denominator+'명</small>':'')+'</span></div>'+svg(grid+'<rect class="cv-bar" x="'+coord(from)+'" y="9" width="'+coord(width)+'" height="14" rx="4"/>'+line(zero,0,32,'cv-zero'),label)+'</div>';
     }).join('');
     return '<p class="cv-measure">'+esc(d.measure)+'<span>'+esc(summary)+'</span></p><div class="cv-bars">'+rows+axis(min,max,zero/6)+'</div><p class="cv-stat-note">'+(events?'막대는 관찰 비율입니다. 분모는 각 결과의 분석 대상이며, 보정 효과값과 다를 수 있습니다.':'공통 축 · 단위: '+esc(unit)+' · 기준선 0')+'</p>';
   }
@@ -289,7 +289,10 @@
     const body=d.type==='research-design'?design(d):d.type==='effect-ci'?effect(d):d.type==='paper-glance'?glance(d):d.type==='key-figures'?figures(d):d.type==='timeline'?timeline(d):d.type==='decision-brief'?brief(d):d.type==='before-after'?beforeAfter(d):d.type==='decision-flow'?flow(d):d.type==='trial-summary'?trial(d):bars(d);
     const nb=t=>esc(t).replace(/-/g,'\u2011');
     const source='<a href="'+esc(d.source.url)+'" target="_blank" rel="noopener noreferrer">'+nb(d.source.label)+'\u00A0↗</a>';
-    return '<figure class="content-visual" data-visual-type="'+d.type+'"><figcaption><strong>'+esc(d.title)+'</strong><p>'+esc(d.description)+'</p></figcaption>'+body+'<footer class="cv-source">출처 '+source+'<br>'+esc(d.source.locator)+'<br>확인 기준 '+nb(d.source.asOf)+' · '+((['key-figures','timeline','comparison-bars','decision-brief','before-after'].includes(d.type))?'원문 수치·일정 그대로':'원문 집계값·라벨의 학습용 재구성')+'</footer></figure>';
+    const kind=d.type==='event-bars'?'관찰 비율 (%)':d.type==='effect-ci'
+      ?(d.basis==='adjusted'?'보정':'비보정')+' 효과 · '+(d.metric==='ratio'?'비율 척도':'차이 ('+d.unit+')'):'';
+    const caption=kind?'<span class="cv-kind">'+esc(kind)+'</span>':'';
+    return '<figure class="content-visual" data-visual-type="'+d.type+'"><figcaption>'+caption+'<strong>'+esc(d.title)+'</strong><p>'+esc(d.description)+'</p></figcaption>'+body+'<footer class="cv-source">출처 '+source+'<br>'+esc(d.source.locator)+'<br>확인 기준 '+nb(d.source.asOf)+' · '+((['key-figures','timeline','comparison-bars','decision-brief','before-after'].includes(d.type))?'원문 수치·일정 그대로':'원문 집계값·라벨의 학습용 재구성')+'</footer></figure>';
   }
   const api=Object.freeze({version:1,MAX_BYTES,TYPES:Object.freeze(TYPES),validate,renderJSON,fallback});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
