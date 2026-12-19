@@ -1,5 +1,6 @@
 /* Editorial study layout. Content and pagination remain owned by the article renderer. */
 @media screen {
+  .rd-note-no::before {content:attr(data-number)}
   :root {
     --rd-ink:#201d38;--rd-violet:#5a42dc;--rd-line:#e7e5f1;
     --rd-lilac:#efebff;--rd-muted:#67647e;--rd-card:#fff;
