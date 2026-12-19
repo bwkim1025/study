@@ -70,15 +70,34 @@
     if(matchMedia('(min-width:1024px)').matches){$('#archive').open=true;$('#archive').scrollIntoView({block:'nearest'});}
     else $('#v3-calbtn')?.click();
   },'me-date');
-  const listen=button('이 회차 듣기','listen',()=>{const src=$('.pl-top')||$('.podcast-listen [data-pl-play]')||$('.podcast-no button');if(src)src.click();else note('이 회차에 연결된 음원이 없습니다.')},'me-phone');
+  const listen=button('이 회차 듣기','listen',()=>{const src=$('.podcast-no button')||$('.pl-top')||$('.podcast-listen [data-pl-play]');if(src)src.click();else note('이 회차에 연결된 음원이 없습니다.')},'me-phone');
   const length=make('span','','듣기');listen.append(length);
   quick.append(calendar,listen);$('.v3-layout').before(quick);
+  // Keep the reader's date controls, including its disabled states and history.
+  const dayNav=$('#v3-daynav'),dayNext=$('#v3-day-next'),dayHome=dayNav?.parentElement;
+  function arrangeDates(active){
+    if(!dayNav||!dayNext||!dayHome)return;
+    if(active&&!matchMedia('(min-width:1024px)').matches){
+      if(dayNav.parentElement!==quick){quick.prepend(dayNav);dayNext.before(calendar)}
+    }else if(dayNav.parentElement===quick){
+      quick.prepend(calendar);dayHome.prepend(dayNav);
+      const brand=$('.brand',dayHome);if(brand)brand.after(dayNav);
+    }
+  }
   const jump=el=>el?.scrollIntoView({block:'start',behavior:'instant'});
   const reviewTab=id=>{const a=$('.specialty-nav [href="'+id+'"]');if(a){a.click();requestAnimationFrame(()=>jump($(id)))}else note('이 회차에는 해당 항목이 없습니다.')};
-  function returnArticle(){const first=$('.specialty-nav a[href^="#specialty-"]'); if(!current())first?.click(); window.scrollTo({top:0,behavior:'instant'});}
+  function ensureArticle(){if(!current())$('.specialty-nav a[href^="#specialty-"]')?.click()}
+  function returnArticle(){
+    ensureArticle();
+    requestAnimationFrame(()=>{
+      const it=current();
+      if(it)$('.v4-toc [data-v4-go="0"]',it)?.click();
+      window.scrollTo({top:0,behavior:'instant'});
+    });
+  }
   const dock=make('nav','me-dock');dock.setAttribute('aria-label','학습 메뉴');
   const showPage=(it,n)=>{const target=$('.v4-toc [data-v4-go="'+n+'"]',it);if(target){target.click();requestAnimationFrame(()=>{sync();jump($('.me-pages',it))})}};
-  const navButtons=[['논문','book',returnArticle],['결과','wave',()=>{if(!current())returnArticle();requestAnimationFrame(()=>{const it=current();if(!it)return;const n=$$('.v4-toc button',it).findIndex(b=>/결과|치료/.test(b.textContent));if(n<0)note('이 글에는 별도 결과 쪽이 없습니다.');else showPage(it,n)})}],['퀴즈','quiz',()=>reviewTab('#self-check')],['보관함','pin',()=>showLibrary()]].map(([txt,ic,fn])=>{const b=button(txt,ic,fn);b.append(make('span','',txt));dock.append(b);return b});
+  const navButtons=[['논문','book',returnArticle],['결과','wave',()=>{ensureArticle();requestAnimationFrame(()=>{const it=current();if(!it)return;const n=$$('.v4-toc button',it).findIndex(b=>/결과|치료/.test(b.textContent));if(n<0)note('이 글에는 별도 결과 쪽이 없습니다.');else showPage(it,n)})}],['퀴즈','quiz',()=>reviewTab('#self-check')],['보관함','pin',()=>showLibrary()]].map(([txt,ic,fn])=>{const b=button(txt,ic,fn);b.append(make('span','',txt));dock.append(b);return b});
   bar.after(dock);
   // Read only author-labelled sections of this paper. Never mine charts or quizzes
   // for a result, infer a denominator or split a sentence around a decimal point.
@@ -115,7 +134,10 @@
       const record=pm(first)?first:doi?refs[refs.indexOf(first)+1]:null;
       if(record&&pm(record)&&record!==first)cite('PubMed',record.href,record.textContent);
       const pmc=record&&pm(record)&&record.textContent.match(/\bPMC[1-9]\d{3,10}\b/)?.[0];
-      if(pmc)cite('PMC 전문','https://pmc.ncbi.nlm.nih.gov/articles/'+pmc+'/',pmc);
+      if(pmc)cite('PMC','https://pmc.ncbi.nlm.nih.gov/articles/'+pmc+'/',pmc);
+      if(record&&pm(record)&&/초록(?:까지|만)|전문(?:을)? (?:내려받을 수 없|확인하지 못|미확인)/.test(record.textContent)){
+        links.append(make('span','me-source-note',record.textContent));
+      }
     }else links.append(make('span','me-missing','논문 출처 링크 미제공'));
     area.append(links);
     const rows=make('dl','me-facts');
@@ -212,11 +234,11 @@
   }
   function sync(){
     const it=current(),dt=date(),nav=$('.specialty-nav');
-    if(!nav||!dt){root.classList.remove('me');return}
+    if(!nav||!dt){root.classList.remove('me');arrangeDates(false);return}
     const count=$$('details.item',host).length;
     const wd='일월화수목금토'[new Date(dt+'T12:00:00+09:00').getUTCDay()];
     const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
-    write(calendar,dt.replaceAll('-','.')+' '+wd+'요일 · '+count+'편'+(dt===today?'':' · 지난 호')+'  ▾');
+    write(calendar,dt.replaceAll('-','.')+' '+wd+'요일'+(innerWidth<480?'\n':' · ')+count+'편'+(dt===today?'':' · 지난 호')+'  ▾');
     const pl=$('.pl-top'),sample=$('.podcast-listen .pl-meta')?.textContent||$('.podcast-listen')?.textContent||'';
     const time=sample.match(/(?:전체\s*|총\s*)(\d+:\d+)/)?.[1];
     const retry=$('.podcast-no button');
@@ -233,6 +255,7 @@
     }
     navButtons.forEach((b,i)=>b.classList.toggle('active',it?(/결과|치료/.test($('.v4-toc [aria-current=true]',it)?.textContent||'')?i===1:i===0):i===2));
     root.classList.toggle('me',!!(it?.classList.contains('me-ready')||$('.learning-grid.v3-on')));
+    arrangeDates(root.classList.contains('me'));
   }
   let frame=0;function later(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;sync()})}
   new MutationObserver(later).observe(host,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-current','data-briefing-date','open']});

@@ -67,7 +67,16 @@ html.me.me-dark :is(.block,.block p,.block li,.block h4,.v3-daylabel,.v3-li,.v3-
 html.me.me-dark :is(.block,.me-dialog,.me-input,.item .md-table td,.v3-li,.v3-side .cal-card,.v3-recent,#recall-card .recall li,.review-section .quiz,.quiz-a,.quiz-toggle,.v3-ic,.rd-tools button[aria-pressed=false],.rd-empty,.v3-sheet,.pl-v2,.pl-mini){background:var(--ed-tint);border-color:var(--ed-line);color:var(--ed-text)}
 html.me.me-dark .me-collab,html.me.me-dark .me-result small,html.me.me-dark .block a{color:#ccbaff}
 @media(max-width:1023.98px){
-html.me .topbar .top-r,html.me .v3-brandrow>.archive:not([open]),html.me .v3-brandrow>.archive>summary,html.me #v3-daynav{display:none!important}
+html.me .topbar .top-r:not(.v3-offline),html.me .topbar #v3-calbtn,html.me .v3-brandrow>.archive:not([open]),html.me .v3-brandrow>.archive>summary{display:none!important}
+html.me .topbar:has(.v3-offline){flex-wrap:wrap}
+html.me .topbar .top-r.v3-offline{display:flex;order:3;flex:0 0 100%;justify-content:center}
+html.me .top-r.v3-offline #status-text{font-size:13px;line-height:1.45;width:auto;padding:3px 12px}
+html.me .top-r.v3-offline #status-text::before{display:none}
+html.me .me-quick #v3-daynav{display:flex;align-items:center;min-width:0}
+html.me .me-quick .v3-daylabel{display:none}
+html.me .me-date{white-space:pre-line;text-align:center;line-height:1.4}
+html.me .me-phone{flex:none}
+html.me .me-quick .v3-ic:disabled{opacity:.45}
 html.me .v3-brandrow{flex:1;min-width:0}
 html.me #content>.specialty-nav{margin:0 0 14px;padding:0;position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--ed-bg);backdrop-filter:none;overflow:visible}
 html.me .specialty-nav a,html.me .specialty-nav a:focus{padding:5px 2px;line-height:1.2}
@@ -107,6 +116,7 @@ html.me .me-intro{order:-2}
 .me-cites,.me-evidence-tools{display:flex;gap:4px 15px;align-items:center;flex-wrap:wrap;min-height:44px}
 .me-ref,.me-cites a,.me-wide a{display:inline-flex;align-items:center;min-height:44px;background:none;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font:inherit;font-size:14px;border:none;color:var(--ed-accent);font-weight:700}
 .me-ref:last-child{margin-left:auto}
+.me-cites .me-source-note{flex:1 0 100%;font-size:14px;line-height:1.55;color:var(--ed-sub);overflow-wrap:anywhere;margin-bottom:10px}
 html.me .me-facts{margin:0;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;background:var(--ed-bg);border:1px solid var(--ed-line);border-radius:15px}
 .me-facts>div{display:grid;grid-template-columns:3.4rem minmax(0,1fr);gap:6px;align-items:baseline;padding:13px 14px}
 .me-facts>div+div{border-top:1px solid var(--ed-line)}
