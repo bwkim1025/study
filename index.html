@@ -18,7 +18,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/SpoqaHanSansNeo-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/SpoqaHanSansNeo-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/content-visuals.css?v=18">
+<link rel="stylesheet" href="assets/content-visuals.css?v=19">
 <link rel="stylesheet" href="assets/podcast-listen.css?v=26">
 <style>
 /* Spoqa Han Sans Neo subset, SIL OFL — assets/fonts/LICENSE_OFL.txt. font-display:swap so the file never blocks first paint. Weights stop at Bold (700). */
@@ -738,7 +738,7 @@ html.v3-deck #content>.learning-grid{display:grid}
   <footer class="footer"><p>땡이네 공부 · 의학 심화 학습<br>개인 학습 자료 · 임상 적용 전 원문 확인</p><p class="author" id="footer">—</p></footer>
 </div>
 
-<script src="assets/content-visuals.js?v=18"></script>
+<script src="assets/content-visuals.js?v=19"></script>
 <script src="assets/podcast-listen.js?v=27"></script>
 <script>
 /* ============================================================
@@ -1223,7 +1223,11 @@ function go(ds){if(!PC.matches)archive.open=false;if(ds&&ds!==CAL.selectedDate)l
 function catText(cat){return cat?Array.from(cat.childNodes).filter(n=>!(n.classList&&n.classList.contains('cat-symbol'))).map(n=>n.textContent).join('').trim():'';}
 function norm(s){return String(s||'').replace(/[−–]/g,'-').replace(/\s+/g,'');}
 function makeTiles(it,find){
-  const fig=$$('.content-visual',it).find(f=>/^(comparison-bars|event-bars|effect-ci)$/.test(f.dataset.visualType||''));
+  // A count-only preview loses the comparison, timeframe and source of a paired
+  // analysis. Keep the question first, and never preview a quiz or answer figure.
+  const charts=$$('.content-visual',it).filter(f=>/^(comparison-bars|event-bars|effect-ci)$/.test(f.dataset.visualType||''));
+  if(it.dataset.kind==='paper'&&(charts.length>1||$('[data-v3-sec="임상 질문"]',it)))return null;
+  const fig=charts.find(f=>!f.closest('[data-v3-sec="복습 문제"], [data-v3-sec="복습 해설"]'));
   if(!fig)return null;
   let rows=[];
   if(fig.dataset.visualType==='effect-ci'){

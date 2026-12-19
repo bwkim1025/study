@@ -142,3 +142,29 @@ html.dark .content-visual .cv1-concl,html[data-theme="dark"] .content-visual .cv
 .content-visual .cv-tl-body p{margin:2px 0 0!important;font-size:12.5px;color:var(--cv-muted)}
 .content-visual .cv-tl-today .cv-tl-when{color:var(--cv-teal)}
 .content-visual .cv-tl-pill{font-style:normal;display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;background:var(--cv-teal);color:#fff;font-size:10.5px;font-weight:750;vertical-align:2px}
+
+/* Study figures retain their own measurement, analysis basis and source. */
+.content-visual:is([data-visual-type="research-design"],[data-visual-type="event-bars"],[data-visual-type="effect-ci"]) {
+  container-type: inline-size;
+}
+.content-visual .cv-kind {
+  display: inline-block;
+  color: var(--cv-navy);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+.content-visual[data-visual-type="effect-ci"] .cv-kind { color: var(--cv-teal); }
+.content-visual .cv-data-line { flex-wrap: wrap; gap: 4px 12px; }
+.content-visual .cv-data-line>span { margin-left: auto; max-width: 100%; white-space: normal; }
+.content-visual .cv-data-line small, .content-visual .cv-ci-detail,
+.content-visual .cv-measure>span, .content-visual .cv-source { font-size: 13px; }
+.content-visual .cv-effect-plot .cv-point { stroke: var(--cv-teal); stroke-width: 5px; }
+.content-visual .cv-effect-ticks { font-size: 12px; }
+@container (max-width: 300px) {
+  .cv-design .cv-arms { grid-template-columns: 1fr; margin-top: 12px; }
+  .cv-design .cv-connectors { display: none; }
+  /* The estimate, endpoints and reference are still printed in full around the plot. */
+  .cv-effect-plot .cv-effect-ticks { display: none; }
+}
