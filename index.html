@@ -713,7 +713,7 @@ html.v3-deck #content>.learning-grid{display:grid}
       </details>
     </div>
     <div class="v3-tabs" id="v3-tabs"></div>
-    <div class="top-r"><span class="status-dot" aria-hidden="true"></span><span id="status-text">매일 18:00 KST</span><button type="button" class="v3-ic v3-calbtn" id="v3-calbtn" aria-label="지난 브리핑 달력"><svg class="v3-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><a class="collab-link" href="collab.html" aria-label="LLM 협의실"><svg class="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="v3-collab-txt">협의실</span></a></div>
+    <div class="top-r"><span class="status-dot" aria-hidden="true"></span><span id="status-text">발행일 기준 · KST</span><button type="button" class="v3-ic v3-calbtn" id="v3-calbtn" aria-label="지난 브리핑 달력"><svg class="v3-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><a class="collab-link" href="collab.html" aria-label="LLM 협의실"><svg class="v3-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="v3-collab-txt">협의실</span></a></div>
   </div>
   <header class="header">
     <div>
@@ -739,7 +739,7 @@ html.v3-deck #content>.learning-grid{display:grid}
 </div>
 
 <script src="assets/content-visuals.js?v=18"></script>
-<script src="assets/podcast-listen.js?v=26"></script>
+<script src="assets/podcast-listen.js?v=27"></script>
 <script>
 /* ============================================================
  * Study PWA — 동적 마크다운 렌더 + GitHub 캘린더 + SW 등록
@@ -838,6 +838,14 @@ function mdBlock(text){
 
 /* ---------- markdown parser tailored to our schema ---------- */
 const CLINICAL_BLOCKS=new Map([
+  ['임상 질문','pageQuestion'],
+  ['환자군·연구 설계','pagePopulation'],
+  ['주요 결과 그래프','pageChart'],
+  ['결과 해석 기준','pageBasis'],
+  ['부작용·한계','pageHarms'],
+  ['국내 적용','pageLocal'],
+  ['복습 문제','pageQuiz'],
+  ['복습 해설','pageAnswer'],
   ['왜 이 연구','clinicalWhy'],
   ['대상·설계','clinicalDesign'],
   ['주요 결과와 신장 안전성','clinicalResults'],
@@ -1044,7 +1052,7 @@ function itemPreview(it){
 function renderItemBlocks(it){return [['summary','요약',''],['score','중요도 점수',''],['whyItMatters','어떤 연구',''],['abstract','초록',''],['keyResult','주요 결과',''],...Array.from(CLINICAL_BLOCKS,([title,key])=>[key,title,'']),['mechanism','기전',''],['diagnosis','진단',''],['treatment','치료',''],['algorithm','적용 알고리즘','algo'],['compare','국내 vs 해외','compare'],['context','상세 내용',''],['cautions','금기 · 주의','cautions'],['limits','한계',''],['source','출처','source']].filter(([key])=>it[key]).map(([key,title,cls])=>'<div class="block '+cls+'"><h4>'+title+'</h4>'+mdBlock(it[key])+'</div>').join('');}
 function renderArticle(it,spKey,ii){
   const id='item-'+encodeURIComponent(spKey)+'-'+ii,preview=itemPreview(it),tagged=tagChip(it.headline),headline=tagged.rest,body=renderItemBlocks(it);
-  return '<details class="item" id="'+id+'" data-item-key="'+esc(spKey)+'-'+ii+'"><summary class="item-head">'+categoryBadge(it.cat)+'<div class="item-copy"><h3 class="item-headline">'+tagged.tag+esc(headline)+'</h3>'+(preview?'<div class="item-summary">'+esc(preview.replace(/\*\*|`/g,''))+'</div>':'')+'</div><span class="item-toggle" aria-hidden="true">+</span></summary><div class="blocks">'+(body||'<p class="block">이 항목은 원문에 헤드라인만 제공되어 있습니다.</p>')+'</div></details>';
+  return '<details class="item" id="'+id+'" data-kind="'+esc(it.cat)+'" data-item-key="'+esc(spKey)+'-'+ii+'"><summary class="item-head">'+categoryBadge(it.cat)+'<div class="item-copy"><h3 class="item-headline">'+tagged.tag+esc(headline)+'</h3>'+(preview?'<div class="item-summary">'+esc(preview.replace(/\*\*|`/g,''))+'</div>':'')+'</div><span class="item-toggle" aria-hidden="true">+</span></summary><div class="blocks">'+(body||'<p class="block">이 항목은 원문에 헤드라인만 제공되어 있습니다.</p>')+'</div></details>';
 }
 function renderQuizPrompt(q,i){
   const lines=(q.prompt||'').split('\n'),choices=[],other=[];
@@ -1134,8 +1142,8 @@ function renderCal(){
 }
 function validDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return false;const d=new Date(value+'T00:00:00Z');return !isNaN(d)&&d.toISOString().slice(0,10)===value;}
 function expectedFilename(ds){const diff=Math.round((Date.parse(ds+'T00:00:00Z')-Date.parse('2026-05-09T00:00:00Z'))/86400000);return ds+'-day'+(((diff%3)+3)%3+1)+'.md';}
-async function fetchMd(ds){const names=[...new Set([CAL.files[ds],expectedFilename(ds),...SUFFIXES.map(sfx=>ds+sfx)].filter(Boolean))];for(const name of names){const paths=[CAT+'/'+name,'https://raw.githubusercontent.com/'+REPO+'/main/'+CAT+'/'+name];for(const path of paths){try{const r=await request(path,{cache:'no-cache'});if(r.ok){const text=await r.text();if(!/^\s*(?:<!doctype\s+html|<html)/i.test(text)&&/^#\s+.*\d{4}-\d{2}-\d{2}/m.test(text))return text;}}catch(e){}}}return null;}
-async function fetchLatest(){const sorted=[...CAL.available].sort().reverse();for(const ds of sorted.slice(0,3)){const md=await fetchMd(ds);if(md)return {date:ds,md};}if(sorted.length)return null;for(let i=0;i<14;i++){const ds=kstDateStr(i);if(CAL.available.has(ds))continue;const md=await fetchMd(ds);if(md)return {date:ds,md};}return null;}
+async function fetchMd(ds){const names=[...new Set([CAL.files[ds],expectedFilename(ds),...SUFFIXES.map(sfx=>ds+sfx)].filter(Boolean))];for(const name of names){const paths=[CAT+'/'+name,'https://raw.githubusercontent.com/'+REPO+'/main/'+CAT+'/'+name];for(const path of paths){try{const r=await request(path,{cache:'no-cache'});if(r.ok){const text=await r.text();if(!/^\s*(?:<!doctype\s+html|<html)/i.test(text)&&/^#\s+[^\n]*?(\d{4}-\d{2}-\d{2})/m.exec(text)?.[1]===ds)return text;}}catch(e){}}}return null;}
+async function fetchLatest(){const sorted=[...CAL.available].filter(ds=>ds<=kstDateStr(0)).sort().reverse();for(const ds of sorted.slice(0,3)){const md=await fetchMd(ds);if(md)return {date:ds,md};}if(sorted.length)return null;for(let i=0;i<14;i++){const ds=kstDateStr(i);if(CAL.available.has(ds))continue;const md=await fetchMd(ds);if(md)return {date:ds,md};}return null;}
 function showLoadError(dateStr,options){
   const el=document.getElementById('content');
   el.setAttribute('aria-busy','false');
@@ -1159,7 +1167,7 @@ async function loadAndRender(dateStr,options={}){
   const seq=++loadSequence,el=document.getElementById('content');el.setAttribute('data-briefing-date','');el.setAttribute('aria-busy','true');el.innerHTML='<div class="state" role="status"><div class="state-mark">···</div>브리핑을 불러오고 있어요…</div>';
   try{let result;if(dateStr){const md=await fetchMd(dateStr);if(md)result={date:dateStr,md};}else result=await fetchLatest();if(seq!==loadSequence)return;if(!result){showLoadError(dateStr,options);return;}CAL.selectedDate=result.date;CAL.available.add(result.date);const [year,month]=result.date.split('-').map(Number);CAL.viewYear=year;CAL.viewMonth=month-1;renderCal();render(parseMarkdown(result.md));if(options.history){const url=new URL(location.href);url.searchParams.set('date',result.date);url.hash='';history.pushState({},'',url);routeDate=result.date;}}catch(e){if(seq===loadSequence)showLoadError(dateStr,options);}
 }
-function syncNetworkStatus(){document.getElementById('status-text').textContent=navigator.onLine?'매일 18:00 KST':'오프라인 · 저장된 브리핑';}
+function syncNetworkStatus(){document.getElementById('status-text').textContent=navigator.onLine?'발행일 기준 · KST':'오프라인 · 저장된 브리핑';}
 async function init(){
   const t=kstNow();CAL.viewYear=t.getUTCFullYear();CAL.viewMonth=t.getUTCMonth();syncNetworkStatus();window.addEventListener('online',syncNetworkStatus);window.addEventListener('offline',syncNetworkStatus);
   document.getElementById('cal-prev').addEventListener('click',()=>{CAL.viewMonth--;if(CAL.viewMonth<0){CAL.viewMonth=11;CAL.viewYear--;}renderCal();});document.getElementById('cal-next').addEventListener('click',()=>{CAL.viewMonth++;if(CAL.viewMonth>11){CAL.viewMonth=0;CAL.viewYear++;}renderCal();});
@@ -1573,6 +1581,15 @@ html.v4-pages .item.v4-inner .block:not(.v4-same)>h4{margin-top:6px;font-size:15
 .v4-toc button[aria-current=true] span{background:var(--v3-app);color:#fff}
 .v4-toc button i{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;color:var(--ink-3)}
 .v4-audio{order:3}
+.v4-notice{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel-2);color:var(--ink-3);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.v4-notice a{color:var(--v3-deep);display:block;padding:10px 0;font-weight:700}
+.v4-answer summary{min-height:44px;font-weight:700;color:var(--v3-deep);cursor:pointer}
+.v4-answer{background:var(--v3-soft);border-radius:14px;padding:14px}
+.blocks .v4-question{order:0;border-top:0;background:var(--v3-soft);padding:14px;border-radius:14px}
+.blocks .v4-question>h4{color:var(--v3-deep)}
+.blocks .v4-question>p{font-weight:700}
+.blocks .v4-chart{order:1}
+.blocks .v4-basis{order:2}
 .v4-play{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin:8px 0 10px;border:0;border-radius:16px;background:var(--v3-app);color:#fff;font:inherit;font-size:16px;font-weight:800}
 .v4-play:disabled{background:var(--panel-2);color:var(--ink-3)}
 .v4-play small{font-size:13px;font-weight:600;opacity:.85;font-variant-numeric:tabular-nums}
@@ -1597,6 +1614,39 @@ const PAPER=['제목과 요약','선정 근거','연구 배경과 소개','연�
 const REVIEW=['제목과 요약','선정 근거','기전','진단','치료','적용과 주의'];
 const AT_PAPER={'요약':0,'핵심 요약':0,'중요도 점수':1,'선정 근거':1,'왜 이 연구':2,'연구 배경과 소개':2,'기전':2,'어떤 연구':3,'대상·설계':3,'연구 방법':3,'진단':3,'초록':4,'주요 결과':4,'주요 결과와 신장 안전성':4,'한눈에 보기':4,'결과':4,'치료':4};
 const AT_REVIEW={'요약':0,'핵심 요약':0,'중요도 점수':1,'선정 근거':1,'기전':2,'진단':3,'치료':4};
+const STEPS=['임상 질문','환자군·연구 설계','주요 결과 그래프','부작용·한계','국내 적용','복습 문제'];
+// Do not assign the daily quizzes to individual articles by order.
+const STEP_FOR={
+  '요약':0,'핵심 요약':0,'임상 질문':0,'왜 이 연구':0,'선정 근거':0,'중요도 점수':0,
+  '어떤 연구':1,'연구 배경과 소개':1,'연구 방법':1,'대상·설계':1,'환자군·연구 설계':1,'기전':1,'초록':1,
+  '한눈에 보기':2,'결과':2,'주요 결과':2,'주요 결과와 신장 안전성':2,'주요 결과 그래프':2,'결과 해석 기준':2,
+  '부작용·한계':3,'금기 · 주의':3,'한계':3,
+  '복습 문제':5,'복습 해설':5
+};
+function completeSteps(blocks,groups,names,tail,audio){
+  const edition=content.dataset.briefingDate;
+  function notice(i,message,link){
+    const el=document.createElement('div');el.className='v4-notice';
+    el.textContent=(edition?edition+' 발행 · ':'')+message;
+    if(link){const a=document.createElement('a');a.href='#self-check';a.textContent='이 회차의 셀프 체크로 이동 →';el.append(a);}
+    blocks.append(el);groups[i].push(el);
+  }
+  if(!names.includes('임상 질문'))notice(0,'별도 임상 질문이 없어 원고의 제목과 요약을 표시합니다.');
+  if(!names.some(n=>['연구 방법','환자군·연구 설계','대상·설계','어떤 연구'].includes(n)))notice(1,'원고에 환자군과 연구 설계를 따로 설명한 문단이 없습니다.');
+  const figures=groups[2].flatMap(el=>$$('[data-visual-type]',el));
+  const charts=figures.filter(el=>['event-bars','effect-ci','comparison-bars','paper-glance','trial-summary'].includes(el.dataset.visualType));
+  if(!charts.length)notice(2,'표시 가능한 결과 그래프가 없습니다. 원고의 수치와 출처를 확인하세요.');
+  else if(charts.some(el=>el.dataset.visualType!=='event-bars')&&!names.includes('결과 해석 기준'))
+    notice(2,'그래프에 분모나 관찰 기간이 생략될 수 있습니다. 원문의 비교군과 산출 기준을 확인하세요.');
+  if(!tail.length)notice(2,'원고에 별도의 출처 문단이 없습니다.');
+  if(!groups[3].length)notice(3,'원고에 부작용·한계 문단이 없습니다. 안전성은 원문에서 확인하세요.');
+  if(!names.some(n=>['국내 적용','국내 vs 해외','외래·인공신장실 적용과 급여 한계'].includes(n)))
+    notice(4,'국내 적용을 따로 다룬 문단이 없습니다. 국내 기준과 급여 여부를 확인하세요.');
+  if(!names.includes('복습 문제'))notice(5,'이 논문에 연결된 복습 문제가 없습니다.',!!$('#self-check',content));
+  else if(!names.includes('복습 해설'))notice(5,'원고에 해설이 없습니다.');
+  groups[2].push(...tail);
+  groups[0].push(audio);
+}
 const page=new WeakMap();
 // 같은 내용이면 다시 쓰지 않는다(지켜보는 쪽이 제 변경에 다시 반응하지 않게).
 const put=(el,text)=>{if(el&&el.textContent!==text)el.textContent=text;};
@@ -1605,9 +1655,22 @@ function build(it){
   if(it._v4)return;const blocks=$(':scope>.blocks',it);if(!blocks)return;
   const list=$$(':scope>.block',blocks),names=list.map(b=>{const h=$(':scope>h4',b);return h?h.textContent.trim():'요약';});
   const review=names.some(n=>n==='진단'||n==='치료')&&!names.some(n=>n==='결과'||n==='주요 결과'||n==='연구 방법');
-  const titles=review?REVIEW:PAPER,at=review?AT_REVIEW:AT_PAPER,groups=titles.map(()=>[]);
+  const paper=it.dataset.kind==='paper';
+  const titles=paper?STEPS:review?REVIEW:PAPER,at=paper?STEP_FOR:review?AT_REVIEW:AT_PAPER,groups=titles.map(()=>[]);
   const tail=[];
-  list.forEach((b,k)=>{const n=names[k];if(n==='출처'){tail.push(b);return;}const p=Object.prototype.hasOwnProperty.call(at,n)?at[n]:5;if(n===titles[p]){b.classList.add('v4-same');groups[p].unshift(b);}else groups[p].push(b);});
+  list.forEach((b,k)=>{
+    const n=names[k];if(n==='출처'){tail.push(b);return;}
+    const p=Object.prototype.hasOwnProperty.call(at,n)?at[n]:paper?4:5;
+    if(paper&&n==='임상 질문')b.classList.add('v4-question');
+    if(paper&&n==='주요 결과 그래프')b.classList.add('v4-chart');
+    if(paper&&n==='결과 해석 기준')b.classList.add('v4-basis');
+    if(paper&&n==='복습 해설'){
+      const answer=document.createElement('details');answer.className='v4-answer';
+      const reveal=document.createElement('summary');reveal.textContent='해설 확인';
+      $(':scope>h4',b).remove();answer.append(reveal,...Array.from(b.childNodes));b.append(answer);
+    }
+    if(n===titles[p]&&!(paper&&p===0)){b.classList.add('v4-same');groups[p].unshift(b);}else groups[p].push(b);
+  });
   // 쪽 제목과 같은 문단을 그 쪽의 맨 앞에 둔다(선정 근거 글 → 점수표 순서).
   groups.forEach(g=>{if(g.length>1&&g[0].classList.contains('v4-same')&&g[0]!==list.find(x=>g.includes(x)))list.find(x=>g.includes(x)).before(g[0]);});
   // 새 형식(핵심 요약이 있는 글)은 첫 쪽의 한 장 그림이 숫자 타일을 대신한다.
@@ -1615,7 +1678,9 @@ function build(it){
   const audio=document.createElement('div');audio.className='block v4-audio v4-same';
   audio.innerHTML='<h4>오디오</h4><button type="button" class="v4-play" disabled><span>이 글 듣기</span><small></small></button><p></p>';
   if(tail.length)tail[0].before(audio);else blocks.appendChild(audio);
-  const pages=[];groups.forEach((g,i)=>{if(g.length||i===0)pages.push({title:titles[i],els:g});});pages.push({title:'오디오',els:[audio,...tail]});
+  if(paper)completeSteps(blocks,groups,names,tail,audio);
+  const pages=[];groups.forEach((g,i)=>{if(g.length||i===0)pages.push({title:titles[i],els:g});});
+  if(!paper)pages.push({title:'오디오',els:[audio,...tail]});
   const toc=document.createElement('nav');toc.className='v4-toc';toc.setAttribute('aria-label','이 글의 목차');
   toc.innerHTML='<h4>목차</h4><ol>'+pages.map((p,i)=>'<li><button type="button" data-v4-go="'+i+'"><span>'+(i+1)+'</span>'+esc(p.title)+'<i>'+(i+1)+'쪽</i></button></li>').join('')+'</ol>';
   blocks.appendChild(toc);pages[0].els.push(toc);
@@ -1625,8 +1690,11 @@ function build(it){
 }
 function fillAudio(it){
   const v=it._v4,src=$('.pl-item-btn',it),btn=$('.v4-play',v.audio),note=$('p',v.audio),time=src?(src.textContent.match(/\d+:\d+/)||[''])[0]:'';
-  if(btn.disabled!==!src)btn.disabled=!src;put($('small',btn),time);
-  put(note,src?'누르면 이 글부터 이어서 들려줍니다. 재생기는 화면 아래에 있습니다.':'이 글의 음원은 아직 없습니다.');
+  const retry=$('.podcast-no button',content);
+  btn.disabled=!src&&!retry;
+  put($('span',btn),retry?'음원만 다시 시도':'이 글 듣기');
+  put($('small',btn),retry?'':time);
+  put(note,retry?$('.podcast-no p',content).textContent:src?'누르면 이 글부터 이어서 들려줍니다. 재생기는 화면 아래에 있습니다.':'이 글에 연결된 음원이 없습니다.');
 }
 function show(it,i,scroll){
   const v=it._v4;if(!v)return;i=Math.max(0,Math.min(v.pages.length-1,i));page.set(it,i);
@@ -1672,7 +1740,7 @@ document.addEventListener('click',e=>{
   const pick=e.target.closest&&e.target.closest('[data-v4-item]');
   if(pick){e.preventDefault();location.hash='#'+pick.dataset.v4Item;return;}
   const play=e.target.closest&&e.target.closest('.v4-play');
-  if(play){const it=play.closest('details.item'),src=it&&$('.pl-item-btn',it);if(src)src.click();return;}
+  if(play){const it=play.closest('details.item'),src=$('.podcast-no button',content)||(it&&$('.pl-item-btn',it));if(src)src.click();return;}
   if(e.target.closest&&e.target.closest('.v3-prog')){const it=current();if(it&&it._v4)show(it,0,true);return;}
   const b=e.target.closest&&e.target.closest('#v3-prev,#v3-next');if(!b)return;
   const it=current();if(!it||!it._v4)return;
