@@ -3,7 +3,7 @@
 // globally: a sibling GitHub Pages app must keep its own offline content.
 const BASE = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = `study:${encodeURIComponent(BASE)}:`;
-const CACHE_VERSION = `${CACHE_PREFIX}v39`;
+const CACHE_VERSION = `${CACHE_PREFIX}v40-grok-restore`;
 // v30: 2026-11-25 과목당 한 항목 형식(review 질환 정리 배지, 중요도 점수·한계·기전·진단·치료 블록) 파서 반영.
 // v22: Spoqa Han Sans Neo(Regular·Medium·Bold)를 앱 셸과 함께 저장. 네트워크 대기는 v21과 같음.
 const NET_WAIT_MS = 4000;
@@ -11,12 +11,10 @@ const ASSET_VERSION = '?v=15';
 const RAW_ORIGIN = 'https://raw.githubusercontent.com';
 const RAW_BRIEFINGS = '/bwkim1025/study/main/briefings/';
 
-const APP_SHELL = [BASE, BASE + 'index.html', BASE + 'assets/reading-desk.css?v=2',
-  BASE + 'assets/reading-desk.js?v=2', BASE + 'assets/clinical-book.webp',
-  BASE + 'assets/edition.css?v=1', BASE + 'assets/edition.js?v=1'];
+const APP_SHELL = [BASE, BASE + 'index.html'];
 const VISUAL_ASSETS = ['assets/content-visuals.js', 'assets/content-visuals.css']
-  .map((path) => BASE + path + '?v=19');
-const LISTEN_ASSETS = ['assets/podcast-listen.js?v=27', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
+  .map((path) => BASE + path + '?v=18');
+const LISTEN_ASSETS = ['assets/podcast-listen.js?v=26', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
   .map((path) => BASE + path);
 const FONT_ASSETS = [
   'assets/fonts/SpoqaHanSansNeo-Regular.woff2',
@@ -58,28 +56,10 @@ self.addEventListener('activate', (event) => {
       BASE === '/study/' &&
       self.registration.scope === 'https://bwkim1025.github.io/study/';
     const keys = await caches.keys();
-    // Keep previously opened articles available through an offline upgrade.
-    const current = await caches.open(CACHE_VERSION);
-    const old = keys.filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_VERSION).reverse();
-    for (const key of old) {
-      try {
-        const previous = await caches.open(key);
-        for (const request of await previous.keys()) {
-          const url = new URL(request.url);
-          const articles = url.origin === self.location.origin ? BASE + 'briefings/' : url.origin === RAW_ORIGIN ? RAW_BRIEFINGS : null;
-          if (!articles || !url.pathname.startsWith(articles)) continue;
-          const name = url.pathname.slice(articles.length);
-          if (name !== 'index.json' && !/^\d{4}-\d{2}-\d{2}(?:-day[123])?\.md$/.test(name)) continue;
-          if (await current.match(request)) continue;
-          const response = await previous.match(request);
-          if (response?.ok) await current.put(request,response);
-        }
-        await caches.delete(key);
-      } catch (_) {
-        // Keep the original cache if quota prevents migration.
-      }
-    }
-    if (canRemoveLegacy && keys.includes('study-v13')) await caches.delete('study-v13');
+    await Promise.all(keys.filter((key) =>
+      (key.startsWith(CACHE_PREFIX) && key !== CACHE_VERSION) ||
+      (canRemoveLegacy && key === 'study-v13')
+    ).map((key) => caches.delete(key)));
     await self.clients.claim();
   })());
 });

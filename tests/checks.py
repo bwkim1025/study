@@ -15,8 +15,8 @@ ANCHOR = date(2026, 5, 9)
 BRIEFING_PAT = re.compile(r"^(\d{4}-\d{2}-\d{2})-day([123])\.md$")
 
 # Hard expectations (parser = 2nd <script> in index.html; v3 = 3rd)
-PARSER_BYTES, PARSER_SHA1 = 31656, "c053c3cf"  # v1.7 3.1 여섯 단계 제목(임상 질문 … 복습 해설)·발행일 일치 확인
-V3_BYTES, V3_SHA1 = 21614, "501dd202"  # 3.1 #50 복습 문제·해설 그림은 미리보기에서 제외
+PARSER_BYTES, PARSER_SHA1 = 31270, "e562a65d"  # v1.6 page headings (핵심 요약 … 결론과 임상 적용)
+V3_BYTES, V3_SHA1 = 21239, "daabc7c7"
 MANIFEST_START_URL = "./"
 MANIFEST_SCOPE = "./"
 
