@@ -1,0 +1,47 @@
+{
+  "episodes": [
+    {
+      "date": "2026-12-20",
+      "title": "12월 20일 공부 · 급성 신손상과 투석, 저혈당, 좌심방이 폐쇄",
+      "durationSec": 211,
+      "feed": "study",
+      "duration": "3:31",
+      "bytes": 2106397,
+      "clips": [
+        {
+          "key": "ch01",
+          "label": "신장내과",
+          "title": "심장수술 아미노산과 급성 신손상",
+          "startSec": 0.0,
+          "durationSec": 49.86,
+          "kind": "item"
+        },
+        {
+          "key": "ch02",
+          "label": "내분비",
+          "title": "인크레틴 주사와 인슐린 강화",
+          "startSec": 50.36,
+          "durationSec": 52.7,
+          "kind": "item"
+        },
+        {
+          "key": "ch03",
+          "label": "심혈관",
+          "title": "SIMPLAAFY 좌심방이 폐쇄 뒤 항혈전제",
+          "startSec": 103.56,
+          "durationSec": 52.28,
+          "kind": "item"
+        },
+        {
+          "key": "ch04",
+          "label": "셀프 체크",
+          "title": "세 문항 복습",
+          "startSec": 156.34,
+          "durationSec": 53.71,
+          "kind": "item"
+        }
+      ],
+      "model": "gemini-3.8-flash-tts"
+    }
+  ]
+}
