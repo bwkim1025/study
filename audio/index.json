@@ -12,7 +12,7 @@
           "key": "ch01",
           "label": "신장내과",
           "title": "심장수술 아미노산과 급성 신손상",
-          "startSec": 0.0,
+          "startSec": 0,
           "durationSec": 49.86,
           "kind": "item"
         },
@@ -41,7 +41,8 @@
           "kind": "item"
         }
       ],
-      "model": "gemini-3.8-flash-tts"
+      "model": "gemini-3.8-flash-tts",
+      "publishedAt": "2026-12-20T03:53:43Z"
     }
   ]
 }
