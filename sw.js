@@ -3,7 +3,8 @@
 // globally: a sibling GitHub Pages app must keep its own offline content.
 const BASE = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = `study:${encodeURIComponent(BASE)}:`;
-const CACHE_VERSION = `${CACHE_PREFIX}v40-grok-restore`;
+const CACHE_VERSION = `${CACHE_PREFIX}v41-fable-study`;
+// v41: 화면을 study-app(공부 시안 페이블 1.0)으로 바꿈. 새 화면 파일 세 개도 앱 셸과 함께 저장.
 // v30: 2026-11-25 과목당 한 항목 형식(review 질환 정리 배지, 중요도 점수·한계·기전·진단·치료 블록) 파서 반영.
 // v22: Spoqa Han Sans Neo(Regular·Medium·Bold)를 앱 셸과 함께 저장. 네트워크 대기는 v21과 같음.
 const NET_WAIT_MS = 4000;
@@ -14,7 +15,9 @@ const RAW_BRIEFINGS = '/bwkim1025/study/main/briefings/';
 const APP_SHELL = [BASE, BASE + 'index.html'];
 const VISUAL_ASSETS = ['assets/content-visuals.js', 'assets/content-visuals.css']
   .map((path) => BASE + path + '?v=18');
-const LISTEN_ASSETS = ['assets/podcast-listen.js?v=26', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
+const SCREEN_ASSETS = ['assets/study-app.css?v=1', 'assets/study-core.js?v=1', 'assets/study-app.js?v=1']
+  .map((path) => BASE + path);
+const LISTEN_ASSETS = ['assets/podcast-listen.js?v=27', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
   .map((path) => BASE + path);
 const FONT_ASSETS = [
   'assets/fonts/SpoqaHanSansNeo-Regular.woff2',
@@ -37,7 +40,7 @@ self.addEventListener('install', (event) => {
     const cache = await caches.open(CACHE_VERSION);
     // Keep the previous worker if the shell or its visual renderer cannot load.
     // cache:'reload' — 브라우저 HTTP 캐시(GitHub Pages 10분)에 남은 옛 파일을 새 캐시에 담지 않게
-    await cache.addAll([...APP_SHELL, ...VISUAL_ASSETS, ...FONT_ASSETS, ...LISTEN_ASSETS].map((url) => new Request(url, { cache: 'reload' })));
+    await cache.addAll([...APP_SHELL, ...VISUAL_ASSETS, ...SCREEN_ASSETS, ...FONT_ASSETS, ...LISTEN_ASSETS].map((url) => new Request(url, { cache: 'reload' })));
     await Promise.all(PRECACHE_ASSETS.filter((url) => !VISUAL_ASSETS.includes(url)).map((url) =>
       cache.add(new Request(url, { cache: 'reload' })).catch((error) => {
         console.warn('[study sw] optional precache skipped', url, error.message);
