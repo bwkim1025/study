@@ -375,7 +375,18 @@
       if (visibility) visibility.disconnect();
       window.removeEventListener('pagehide', remember);
     }
-    return { box, chs, groups, goChapter, audio, dispose };
+    // 새 화면(study-app.js)은 이 재생기를 그대로 쓰고, 단추만 자기 자리에 그린다.
+    const control = {
+      ep, total: () => dur() || total, rates: RATES, rate: savedRate, resumeAt: () => (idle() && !resumeBtn.hidden ? saved : 0),
+      at: () => audio.currentTime || 0, chapter: () => chapterAt(audio.currentTime || 0), idle,
+      toggle: () => $('[data-pl-act="toggle"]').click(), prev, next, seek, playGroup,
+      playChapter(i) { if (!chs[i]) return; stopAt = control.only() ? chs[i].end : null; goChapter(i, true); },
+      resume: () => resumeBtn.click(),
+      only: () => box.querySelector('[data-pl-only]').checked,
+      setOnly(v) { const c = box.querySelector('[data-pl-only]'); if (c.checked !== !!v) c.click(); },
+      setRate(v) { const b = box.querySelector('[data-pl-rate="' + v + '"]'); if (b) b.click(); },
+    };
+    return { box, chs, groups, goChapter, audio, dispose, control };
   }
 
   // 분야·과목 화면의 각 항목 머리에 '이 항목 듣기' 버튼을 붙인다.
@@ -466,7 +477,18 @@
     }));
     applyRate();
     show();
-    return { box, chs: [], goChapter() {}, audio };
+    const keys = Object.keys(byKey).filter((k) => byKey[k].audio);
+    const control = {
+      ep, legacy: true, rates: RATES, rate: savedRate, total: () => (isFinite(audio.duration) ? audio.duration : 0), at: () => audio.currentTime || 0,
+      idle: () => audio.paused && (audio.currentTime || 0) < 0.5, resumeAt: () => 0,
+      clips: keys.map((k) => ({ key: k, label: byKey[k].label, sec: (groups.find((g) => g.key === k) || {}).durationSec || 0 })),
+      current: () => (queue[pos] ? queue[pos].key : ''),
+      play(k) { const b = box.querySelector('[data-pl-key="' + k + '"]'); if (b) b.click(); },
+      toggle() { if (!queue[pos]) control.play(keys[0]); else if (audio.paused) audio.play().catch(() => {}); else audio.pause(); },
+      seek(t) { try { audio.currentTime = Math.max(0, t); } catch (e) {} },
+      setRate(v) { const b = box.querySelector('[data-pl-rate="' + v + '"]'); if (b) b.click(); },
+    };
+    return { box, chs: [], goChapter() {}, audio, control };
   }
 
   function unmount() {
@@ -487,7 +509,10 @@
     }
     if (box) box.remove();
     document.querySelectorAll('.podcast-no,.pl-item-btn,.pl-mini,.pl-top').forEach((el) => el.remove());
+    announce();
   }
+  // 재생기가 붙거나 떨어질 때 화면에 알린다. window.DdangListen.current = 지금 붙어 있는 재생기(없으면 null).
+  function announce() { document.dispatchEvent(new CustomEvent('ddang-listen-change')); }
   // 화면 맨 위 '듣기' 버튼: 누르면 재생이 시작되고 아래 조작 막대가 뜬다.
   function topButton(api) {
     document.querySelectorAll('.pl-top').forEach((el) => el.remove());
@@ -512,6 +537,8 @@
   }
 
   let current = null;
+  window.DdangListen = { get current() { return current; }, get ready() { return settled; }, get failed() { return failed; }, retry() {} };
+  let settled = '', failed = false;      // 음원이 있는지 확인을 마친 날짜, 연결 때문에 확인하지 못했는지
   function mount(cfg) {
     const ep = cfg && cfg.episode;
     const date = dateFromPage();
@@ -537,6 +564,7 @@
     (feed || host).appendChild(api.box);
     current = api;
     topButton(api);
+    announce();
     document.querySelectorAll('.podcast-no').forEach((el) => el.remove());
     if (hasCh) attachItemButtons(api, kind, pageCat, onHome);
     const hash = hashId();
@@ -573,6 +601,7 @@
       const version = ++requestVersion;
       const published = localCfg.episodes && localCfg.episodes[date];
       let cfg = null;
+      failed = false;
       try {
         if (published && published.date === date) {
           const episode = Object.assign({}, published, { audio: new URL(published.audio, appRoot).href });
@@ -581,16 +610,18 @@
           const response = await fetch(listenBase + '/' + kind + '/' + date + '.json', { cache: 'no-cache' });
           if (response.ok) cfg = await response.json();
         }
-      } catch (_) { /* The bundled legacy episode is available when the feed is offline. */ }
+      } catch (_) { failed = true; /* The bundled legacy episode is available when the feed is offline. */ }
       if (version !== requestVersion) return;
       pendingDate = null;
       if (date !== dateFromPage()) return;
       if (!cfg || !cfg.episode || cfg.episode.date !== date) cfg = localCfg;
+      settled = date;
       if (cfg.episode && cfg.episode.date === date) mount(Object.assign({ kind }, cfg));
-      else emptyDate = date;
+      else { emptyDate = date; announce(); }
     }
     const run = () => { clearTimeout(timer); timer = setTimeout(loadForPage, 30); };
     const observe = (el) => { if (el) new MutationObserver(run).observe(el, { childList: true, subtree: false }); };
+    window.DdangListen.retry = () => { emptyDate = null; run(); };
     run();
     setTimeout(run, 80);
     observe(document.getElementById('content'));
