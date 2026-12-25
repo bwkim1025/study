@@ -482,7 +482,7 @@ code{font-size:.92em;background:var(--chip);padding:.05rem .3rem;border-radius:.
 .alloc.top{margin-top:0}.vmea.gap{margin-top:1rem}
 .vz p.vmea,.vz p.alloc,.vz p{margin-top:0}.vz p.alloc{margin:.35rem 0 .65rem}.vz p.alloc.top{margin-top:0}.vz .vdesc+.vmea{margin-top:-.2rem!important}.vz p.vmea.gap{margin-top:1rem}
 .vz p.vmea{margin-bottom:.5rem}
-.vz figcaption span{display:block;margin-bottom:.25rem}
+.vz figcaption>span:not(.nw){display:block;margin-bottom:.25rem}
 .vmeta .w{grid-template-columns:minmax(0,1fr);gap:.1rem}.kp .w{grid-template-columns:minmax(0,1fr);gap:.1rem}
 .vz{--v-tr:var(--card)}
 div.q-h{margin-bottom:.45rem}
@@ -543,10 +543,12 @@ html.dark .btn.g{color:#fff}html.dark .btn.o{color:var(--ink)}html.dark .btn.w{c
 .btn.g,.hb,.hfig .arms.nn .arm-l,.rd-h .cat,.rd-h .tagc{background:rgba(23,8,90,.26)}.rd-tabs button:not([aria-selected="true"]){color:#fff;background:rgba(23,8,90,.22)}
 @media (min-width:700px){
   .h-in.nofig{grid-template-columns:minmax(0,1fr)}
+  .grid.g3>[data-f="kinds"]{grid-column:1/-1}
   .grid.n1{grid-template-columns:minmax(0,1fr)}.grid.n2,.grid.n3{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.grid.n3>.case{grid-column:1/-1}
 }
 @media (min-width:1100px){
   .btns.alone{padding:1.4rem 2rem}
+  .grid.g3>[data-f="kinds"]{grid-column:auto}
   .hbar .net{display:none}.solo{margin:1.25rem 2rem 0}.morebar{padding:.8rem 2rem 1.4rem}
   .band.state .week{margin-top:1rem;padding:0 1.25rem}
   .r-day .btn{justify-self:start;margin-top:.6rem;height:2.4rem}

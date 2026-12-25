@@ -16,7 +16,7 @@ window.StudyApp = (function () {
   /* 저장 키: study-v3-pos(날짜→카드 id)·study-v3-briefs(날짜→Day·부제)는 예전 모양 그대로. study-v5-*만 새로 더한 것. */
   const K = { pos: 'study-v3-pos', memo: 'study-v3-briefs', page: 'study-v5-page', ui: 'study-v5-ui', titles: 'study-v5-titles' };
   const ui = Object.assign({ dark: false, big: false }, obj(ls.get(K.ui, {})));
-  const S = { d: null, view: 'today', item: null, page: 0, busy: false, err: null, open: {}, emp: {}, filter: '', qopen: {}, sel: {}, shown: {}, recall: true, calY: 0, calM: -1, recN: 10,
+  const S = { d: null, view: 'today', item: null, page: 0, busy: false, err: null, open: {}, emp: {}, filter: '', qopen: {}, sel: {}, shown: {}, recall: true, calY: 0, calM: -1, recN: 7,
     pos: obj(ls.get(K.pos, {})), pages: obj(ls.get(K.page, {})), titles: obj(ls.get(K.titles, {})), memo: obj(ls.get(K.memo, {})), cth: {}, checking: false, install: null };
 
   /* ── 자료 ── */
@@ -78,7 +78,7 @@ window.StudyApp = (function () {
   }
   const popHTML = (p, sub) => `<div class="pop">${p.n != null ? `<b class="num">${fmt(p.n)}<small>명</small></b>` : ''}<span>${esc(p.label || '')}${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
   const metaHTML = rows => { rows = rows.filter(r => r && r[1]); return rows.length ? `<dl class="vmeta">${rows.map(([k, v]) => `<div${k.length > 3 ? ' class="w"' : ''}><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''; };
-  const srcHTML = (s, note) => `<figcaption>${note ? `<span>${esc(note)}</span>` : ''}출처 <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a> · ${esc(s.locator)} · 확인 ${esc(s.asOf)}</figcaption>`;
+  const srcHTML = (s, note) => `<figcaption>${note ? `<span>${esc(note)}</span>` : ''}출처 <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a> · ${nw(esc(s.locator))} · <span class="nw">확인 ${esc(s.asOf)}</span></figcaption>`;
   const DRAW = {
     'research-design': v => popHTML(v.population, v.population.detail) + `<p class="alloc">${esc(v.allocation)}</p>${armsHTML(v.arms)}` + metaHTML([['추적', v.followUp], ['결과', v.outcome]]),
     'effect-ci': v => `<p class="vmea">${esc([basisOf(v), v.measure].filter(Boolean).join(' '))} · ${esc(v.comparison)}</p>` + ciHTML(v),
