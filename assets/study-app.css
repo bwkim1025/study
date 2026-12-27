@@ -314,7 +314,8 @@ code{font-size:.92em;background:var(--chip);padding:.05rem .3rem;border-radius:.
 .split>.col{padding:var(--gap) var(--edge)}
 .hbar.sub{min-height:2.75rem}
 .ch-r{height:2.75rem;padding:0 1.25rem 0 .6rem;font-size:.8125rem;font-weight:740;color:var(--accent);white-space:nowrap}
-.rates{display:flex;flex-wrap:wrap;gap:.4rem}.rates .pill{height:2.75rem;flex:1 0 auto;justify-content:center}
+/* 속도 일곱 개: 위 네 칸, 아래 세 칸으로 늘 꽉 찬다(하나만 떨어지지 않게) */
+.rates{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:.4rem}.rates .pill{height:2.75rem;grid-column:span 3;padding:0 .3rem;justify-content:center}.rates .pill:nth-child(n+5){grid-column:span 4}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3rem}
 .sw span b{display:block;font-size:.9375rem;font-weight:700}.sw span small{display:block;font-size:.8125rem;color:var(--ink-3)}
 .sw button{position:relative;width:3.1rem;height:1.9rem;border-radius:99rem;background:var(--line-2);flex:none;transition:background-color .2s}
