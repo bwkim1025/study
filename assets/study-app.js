@@ -7,7 +7,7 @@ window.StudyApp = (function () {
   if (!C) return null;
   const $ = (q, r) => (r || document).querySelector(q), $$ = (q, r) => [...(r || document).querySelectorAll(q)];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const nb = s => esc(String(s == null ? '' : s).replace(/ · /g, '\u00A0· '));
+  const nb = s => esc(C.glue(s).replace(/ · /g, '\u00A0· ')), eg = s => esc(C.glue(s));
   const ls = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 공간이 없어도 화면은 계속 쓴다 */ } } };
   const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   const WD = '일월화수목금토', PC = matchMedia('(min-width:1100px)'), WIDE = matchMedia('(min-width:700px)'), ICON = 'icon-192.png?v=15';
@@ -20,7 +20,8 @@ window.StudyApp = (function () {
     pos: obj(ls.get(K.pos, {})), pages: obj(ls.get(K.page, {})), titles: obj(ls.get(K.titles, {})), memo: obj(ls.get(K.memo, {})), cth: {}, checking: false, install: null };
 
   /* ── 자료 ── */
-  const P = C.parts, koDate = ds => { const p = P(ds); return p.m + '월 ' + p.d + '일 ' + WD[p.wd]; };
+  /* 날짜 글: 올해가 아닌 날에는 해를 붙인다(md = 해 없이 월·일·요일만). */
+  const P = C.parts, md0 = ds => { const p = P(ds); return p.m + '월 ' + p.d + '일 ' + WD[p.wd]; }, yr = ds => C.yearOf(ds, today()), koDate = ds => yr(ds) + md0(ds);
   const today = () => kstDateStr(0), avail = () => [...CAL.available].sort(), latest = () => avail().pop() || '';
   const dayNo = ds => S.d && S.d.date === ds && S.d.day ? S.d.day : C.dayNo(ds, (CAL.files || {})[ds]);
   const sp = k => (SPECIALTIES[k] || {}).sub || k, sp1 = k => sp(k).split(' · ')[0], spEn = k => (SPECIALTIES[k] || {}).title || '';
@@ -28,7 +29,11 @@ window.StudyApp = (function () {
   const cur = () => items().find(x => x.id === S.item) || lead();
   const fmt = C.num;
   /* 원래 렌더러를 그대로 쓰되, 날짜(2026-12-25)가 줄 끝에서 쪼개지지 않게만 묶는다. */
-  const nw = h => h.replace(/<[^>]*>|\b20\d\d-\d\d(?:-\d\d)?(?![\d-])/g, m => m[0] === '<' ? m : `<span class="nw">${m}</span>`);
+  /* 그리고 고리·코드 밖의 글에는 줄바꿈 규칙(C.glue)을 입힌다. */
+  const DATE = /(\b20\d\d-\d\d(?:-\d\d)?(?![\d-]))/;
+  const nw = h => { let raw = 0; return h.replace(/<(\/?)(a|code|pre)\b[^>]*>|<[^>]*>|[^<]+/g, (m, close, tag) => {
+    if (tag) { raw = Math.max(0, raw + (close ? -1 : 1)); return m; } if (m[0] === '<') return m;
+    return m.split(DATE).map((x, i) => i % 2 ? `<span class="nw">${x}</span>` : raw ? x : (i && /^[가-힣]/.test(x) ? C.WJ : '') + C.glue(x)).join(''); }); };
   const ml = t => nw(mdInline(t)), mb = t => nw(mdBlock(t));
 
   /* ── 그림 글자 ── */
@@ -55,8 +60,8 @@ window.StudyApp = (function () {
   const KIND = { rct: '무작위 대조시험', 'cluster-rct': '군집 무작위시험', 'crossover-rct': '교차 무작위시험', 'nonrandomized-trial': '비무작위 중재연구', 'single-arm': '단일군 연구', cohort: '코호트 연구', 'case-control': '환자-대조군 연구', 'cross-sectional': '단면 연구', 'meta-analysis': '메타분석', 'systematic-review': '체계적 문헌고찰', diagnostic: '진단·예측 정확도', 'mendelian-randomization': '멘델 무작위분석', 'target-trial': '표적시험 모사', registry: '레지스트리 분석', modeling: '모델링 연구', qualitative: '질적 연구', 'narrative-review': '서술 리뷰·토론', other: '기타 설계' };
   const basisOf = e => e.basis === 'adjusted' ? '보정' : e.basis === 'unadjusted' ? '비보정' : '';
   function ciHTML(e) {
-    const iv = e.interval, ax = C.ciAxis(e), diff = e.metric === 'difference' || e.kind === 'difference', dp = iv ? Math.max(...[e.estimate, iv.low, iv.high].map(C.decimals)) : null, f = v => fmt(v, dp, diff);
-    const txt = iv ? `${iv.level}% CI ${f(iv.low)} ~ ${f(iv.high)}` : e.kind === 'value' ? '' : 'CI 미보고', pv = e.pValue == null ? '' : ' · P' + (typeof e.pValue === 'number' ? '=' + e.pValue : e.pValue);
+    const iv = e.interval, ax = C.ciAxis(e), diff = e.metric === 'difference' || e.kind === 'difference', D = C.decimalsOf, dp = iv ? Math.max(D(e, 'estimate'), D(iv, 'low'), D(iv, 'high')) : D(e, 'estimate'), f = v => fmt(v, dp, diff);
+    const txt = iv ? `${iv.level}% CI ${f(iv.low)} ~ ${f(iv.high)}` : e.kind === 'value' ? '' : 'CI 미보고', pv = e.pValue == null ? '' : ' · P' + (typeof e.pValue === 'number' ? '=' + (C.written(e, 'pValue') || e.pValue) : e.pValue);
     const top = `<div class="ci-top"><b class="num">${f(e.estimate)}${unitOf(e.unit) ? `<small>${esc(unitOf(e.unit))}</small>` : ''}</b>${txt || pv ? `<span class="num">${esc(txt + pv)}</span>` : ''}</div>`;
     if (e.kind === 'value') return `<div class="ci">${top}</div>`;
     const lab = Math.max(3, Math.min(97, ax.nulAt));
@@ -64,7 +69,7 @@ window.StudyApp = (function () {
     <div class="ci-lab"><span>${esc(e.lowerLabel || '')}</span><em class="num" style="left:${lab}%">${ax.nul}</em><span>${esc(e.upperLabel || '')}</span></div></div>`;
   }
   function barsHTML(rows, unit, max) {
-    const mx = Math.max(...rows.map(r => Math.abs(r.value)), 1e-9), mixed = rows.some(r => r.value < 0) && rows.some(r => r.value > 0), dp = Math.max(...rows.map(r => C.decimals(r.value)));
+    const mx = Math.max(...rows.map(r => Math.abs(r.value)), 1e-9), mixed = rows.some(r => r.value < 0) && rows.some(r => r.value > 0), dp = Math.max(...rows.map(r => C.decimalsOf(r.of || r, 'value')));
     return `<div class="bars${mixed ? ' mix' : ''}">` + rows.map(r => {
       const w = Math.abs(r.value) / (max || mx) * (mixed ? 50 : 100), ev = r.events != null && r.denominator != null ? `<small class="num">${fmt(r.events)}/${fmt(r.denominator)}명</small>` : '';
       return `<div class="bar"><span class="bar-l">${esc(r.label)}${r.detail ? `<small>${esc(r.detail)}</small>` : ''}</span><span class="bar-v"><b class="num">${fmt(r.value, dp)}${esc(uTxt(unit))}</b> ${ev}</span>
@@ -73,7 +78,7 @@ window.StudyApp = (function () {
   }
   function armsHTML(arms) {
     const has = arms.every(a => a.n != null), mx = has ? Math.max(...arms.map(a => a.n)) : 1;
-    if (!has && arms.every(a => !a.detail && a.n == null)) return '<div class="arms nn">' + arms.map(a => `<span class="arm-l">${esc(a.label)}</span>`).join('<i>대</i>') + '</div>';
+    if (!has && arms.every(a => !a.detail && a.n == null)) return '<div class="arms nn">' + arms.map((a, i) => i ? `<span class="arm-g"><i>대</i><span class="arm-l">${esc(a.label)}</span></span>` : `<span class="arm-l">${esc(a.label)}</span>`).join('') + '</div>';
     return '<div class="arms">' + arms.map(a => `<div class="arm"><span class="arm-l">${esc(a.label)}</span>${a.n != null ? `<b class="num">${fmt(a.n)}명</b>` : ''}${has ? `<span class="arm-t"><i style="width:${a.n / mx * 100}%"></i></span>` : ''}${a.detail ? `<small>${esc(a.detail)}</small>` : ''}</div>`).join('') + '</div>';
   }
   const popHTML = (p, sub) => `<div class="pop">${p.n != null ? `<b class="num">${fmt(p.n)}<small>명</small></b>` : ''}<span>${esc(p.label || '')}${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
@@ -85,7 +90,7 @@ window.StudyApp = (function () {
     'comparison-bars': v => `<p class="vmea">${esc(v.measure)} · ${esc(v.timeframe)}</p>` + barsHTML(v.rows, v.unit),
     'event-bars': v => `<p class="vmea">${esc(v.measure)} · ${esc(v.timeframe)}</p>` + barsHTML(v.rows, v.unit),
     'trial-summary': v => `<p class="alloc top">${esc(v.kicker)}</p><p class="vq">${esc(v.question)}</p>` + popHTML({ n: v.population.n, label: v.population.lines.join(' ') }, v.population.detail)
-      + `<p class="vmea gap">${esc(v.outcome)}</p>` + barsHTML(v.arms.map(a => ({ label: a.label, detail: [a.detail, a.n != null ? fmt(a.n) + '명' : ''].filter(Boolean).join(' · '), value: a.value, events: a.events, denominator: a.denominator })), v.unit)
+      + `<p class="vmea gap">${esc(v.outcome)}</p>` + barsHTML(v.arms.map(a => ({ label: a.label, detail: [a.detail, a.n != null ? fmt(a.n) + '명' : ''].filter(Boolean).join(' · '), value: a.value, events: a.events, denominator: a.denominator, of: a })), v.unit)
       + (v.effect ? `<p class="vmea gap">${esc(v.effect.label)}</p>` + ciHTML(v.effect) : '') + metaHTML([v.secondary && [v.secondary.label, v.secondary.lines.join(' · ')], ['결론', v.conclusion.join(' ')]]),
     'key-figures': v => `<p class="vmea">${esc(v.timeframe)}</p><div class="kf">${v.items.map(x => `<div class="kf-i"><span>${esc(x.label)}</span><b class="num">${x.tone === 'up' ? '<i class="up" aria-label="상승">▲</i>' : x.tone === 'down' ? '<i class="dn" aria-label="하락">▼</i>' : ''}${esc(x.value)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`,
     'decision-brief': v => v.shift || v.steps ? null : `<div class="db">${v.items.map(x => `<div class="db-i"><div><b>${esc(x.label)}</b><ul>${x.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>${x.figure ? `<p class="db-f"><b class="num">${esc(x.figure.value)}</b><span>${esc(x.figure.label)}</span></p>` : ''}</div>`).join('')}</div>`,
@@ -95,7 +100,7 @@ window.StudyApp = (function () {
   };
   const NOTE = { 'effect-ci': '구간이 기준값을 포함해도 두 군이 같다고 입증한 것은 아닙니다.', 'event-bars': '막대는 관찰 비율이고, 보정 효과값과 다를 수 있습니다.' };
   function vizHTML(raw) {
-    let v = null; try { v = JSON.parse(raw); } catch (e) { /* 아래에서 원문으로 보인다 */ }
+    let v = null; try { v = C.parseVisual(raw); } catch (e) { /* 아래에서 원문으로 보인다 */ }
     if (!CV) return `<pre class="md-code">${esc(raw)}</pre>`;
     let body = null; if (v && DRAW[v.type] && raw.length <= CV.MAX_BYTES && CV.validate(v).ok) try { body = DRAW[v.type](v); } catch (e) { body = null; }
     if (body == null) return CV.renderJSON(raw);
@@ -140,6 +145,7 @@ window.StudyApp = (function () {
   const playing = a => !!a && !a.audio.paused, started = a => !!a && !a.control.idle();
   const rateTxt = v => (Number.isInteger(v) ? v.toFixed(1) : String(v)) + '배';
   const chOf = id => { const a = player(); return a ? C.chapterIndex(a.chs, id) : -1; };
+  const endOf = (a, i) => i >= a.chs.length - 1 ? Math.max(a.chs[i].end, a.control.total()) : a.chs[i].end, chLen = (a, i) => endOf(a, i) - a.chs[i].start; // 마지막 장: 목차에 전체 길이가 없으면 음원 길이로
   function nowOf(a) { // 지금 장의 이름
     if (a.control.legacy) { const k = a.control.current(), c = a.control.clips.find(x => x.key === k) || a.control.clips[0]; return { label: '', title: c ? c.label : a.control.ep.title || '' }; }
     return a.chs[a.control.chapter()] || a.chs[0] || { label: '', title: '' };
@@ -153,7 +159,7 @@ window.StudyApp = (function () {
     : `<div class="blk${name === '금기 · 주의' ? ' warn' : ''}">${md(text, name === '적용 알고리즘')}</div>`;
   function itemListen(it) {
     const a = player(), k = chOf(it.id), c = a && a.chs[k];
-    return `<button type="button" class="au tap" data-act="play-item" data-id="${esc(it.id)}" data-f="itemplay"${c ? '' : ' disabled'}>${ic('play')}<span><b>이 글 듣기</b><small>${c ? C.span(c.end - c.start) + ' · 이 글부터 이어서 들려줍니다' : a ? '이 글의 음원은 아직 없습니다' : noAudio()}</small></span></button>`;
+    return `<button type="button" class="au tap" data-act="play-item" data-id="${esc(it.id)}" data-f="itemplay"${c ? '' : ' disabled'}>${ic('play')}<span><b>이 글 듣기</b><small>${c ? C.span(chLen(a, k)) + ' · 이 글부터 이어서 들려줍니다' : a ? '이 글의 음원은 아직 없습니다' : noAudio()}</small></span></button>`;
   }
   function readerHTML(it, back) {
     const all = items(), k = all.indexOf(it), pages = C.pagesOf(it), n = pages.length, i = Math.max(0, Math.min(n - 1, S.page)), pg = pages[i], last = i === n - 1; let b = '';
@@ -161,7 +167,7 @@ window.StudyApp = (function () {
       b += `<h4>듣기</h4><div id="itemListen">${itemListen(it)}</div>` + (pg.bl.length ? `<h4>출처</h4><div class="srcs" data-f="sources">${pg.bl.map(x => md(x[1])).join('')}</div>` : '');
     } else {
       if (i === 0) {
-        if (it.find) b += `<p class="rd-find">${esc(it.find)}</p>`;
+        if (it.find) b += `<p class="rd-find">${eg(it.find)}</p>`;
         const sum = pg.bl.find(x => x[0] === '요약'); if (sum) b += `<div class="rd-lead">${md(sum[1])}</div>`;
         if (it.kp.length) b += kpHTML(it.kp);
         if (!pg.bl.length && !it.kp.length) b += pages.length > 2 ? '' : '<p class="note">이 항목은 원문에 제목만 실려 있습니다.</p>';
@@ -197,7 +203,7 @@ window.StudyApp = (function () {
     ${title ? '' : `<a class="hb tap" href="#listen" aria-label="오늘 공부 듣기">${ic('listen')}</a><a class="hb tap" href="#days" aria-label="지난 공부 달력" data-f="calbtn">${ic('days')}</a>`}</div>`;
   function qHTML(d, i, full) {
     const q = d.quiz[i], id = d.date + ':' + i, open = full || S.qopen[id], sel = S.sel[id], shown = S.shown[id];
-    return `<article class="q${open ? ' open' : ''}" data-f="quizq">${full ? `<div class="q-h"><span class="q-n num">${i + 1}</span><h3 class="q-t">${esc(q.q)}</h3></div>` : `<button type="button" class="q-h tap" data-act="q-open" data-i="${i}" aria-expanded="${!!open}"><span class="q-n num">${i + 1}</span><span class="q-t">${esc(q.q)}</span>${ic('d')}</button>`}
+    return `<article class="q${open ? ' open' : ''}" data-f="quizq">${full ? `<div class="q-h"><span class="q-n num">${i + 1}</span><h3 class="q-t">${eg(q.q)}</h3></div>` : `<button type="button" class="q-h tap" data-act="q-open" data-i="${i}" aria-expanded="${!!open}"><span class="q-n num">${i + 1}</span><span class="q-t">${eg(q.q)}</span>${ic('d')}</button>`}
     ${open ? `<div class="q-b">${q.more ? `<div class="q-m">${md(q.more)}</div>` : ''}${q.opts.length ? `<div class="q-os" role="radiogroup" aria-label="${esc(q.q)} 보기" data-f="quizopt">${q.opts.map(([l, t]) => `<button type="button" role="radio" class="q-o tap${shown && q.key === l ? ' ok' : ''}${shown && sel === l && q.key && q.key !== l ? ' no' : ''}" data-act="q-sel" data-i="${i}" data-l="${l}" aria-checked="${sel === l}"><i class="num">${l}</i><span>${ml(t)}</span></button>`).join('')}</div>` : ''}
     ${q.ans ? `<button type="button" class="q-a tap" data-act="q-ans" data-i="${i}" aria-expanded="${!!shown}" data-f="quizans">${shown ? '정답과 해설 접기' : '정답과 해설 보기'}</button>${shown ? `<div class="q-x">${md(q.ans)}</div>` : ''}` : ''}</div>` : ''}</article>`;
   }
@@ -206,8 +212,8 @@ window.StudyApp = (function () {
     const open = !!S.open[S.d.date + it.id], on = PC.matches && cur() === it, c = rowOf(it, '진료 결정 변화'), f = rowOf(it, '환자군 빈도'), sum = it.blocks.find(b => b[0] === '요약');
     return `<li class="row${open ? ' open' : ''}${on ? ' on' : ''}" data-row="${esc(it.id)}"><button type="button" class="row-h tap" data-act="row" data-id="${esc(it.id)}"${PC.matches ? (on ? ' aria-current="true"' : '') : ` aria-expanded="${open}"`}><span class="row-n num">${String(n).padStart(2, '0')}</span>
       <span class="row-x"><small>${catB(it.cat)}${tags(it)}${[many() ? '' : nb(sp(it.sp)), esc(it.journal)].filter(Boolean).join('\u00A0· ')}</small><b>${nb(it.title)}</b>${c ? `<em class="num">진료 결정 변화 ${c.pt}/${c.max}${f ? ` · 내 환자군 ${f.pt}/${f.max}` : ''}</em>` : ''}</span>${ic(PC.matches ? 'r' : 'd')}</button>
-      ${open && !PC.matches ? `<div class="row-b">${it.find ? `<p class="rd-find">${esc(it.find)}</p>` : ''}${it.kp.length ? kpHTML(it.kp) : sum ? `<div class="rd-lead">${md(sum[1])}</div>` : ''}
-        ${it.chg ? `<p class="row-c"><b>${esc(it.chg[0])}</b><span>${esc(it.chg[1])}</span></p>` : ''}<button type="button" class="btn tap" data-act="read" data-id="${esc(it.id)}">전체 읽기${ic('r')}</button></div>` : ''}</li>`;
+      ${open && !PC.matches ? `<div class="row-b">${it.find ? `<p class="rd-find">${eg(it.find)}</p>` : ''}${it.kp.length ? kpHTML(it.kp) : sum ? `<div class="rd-lead">${md(sum[1])}</div>` : ''}
+        ${it.chg ? `<p class="row-c"><b>${esc(it.chg[0])}</b><span>${eg(it.chg[1])}</span></p>` : ''}<button type="button" class="btn tap" data-act="read" data-id="${esc(it.id)}">전체 읽기${ic('r')}</button></div>` : ''}</li>`;
   }
   function listHTML(d, pk) {
     const m = many(), specs = d.specs.filter(s => !S.filter || s.key === S.filter); let n = 0, h = '';
@@ -235,15 +241,15 @@ window.StudyApp = (function () {
 
   /* ── 화면: 오늘 ── */
   function todayHTML() {
-    const d = S.d, all = items(), pk = lead(); if (!pk) return bandState('이 회차에는 글이 없습니다', '', '') + (d.quiz.length || d.recall.length ? '<div class="grid"><a class="btn tap" href="#self-check">복습 보기</a></div>' : '');
+    const d = S.d, all = items(), pk = lead(); if (!pk) return bandState('이 회차에는 글이 없습니다', esc(koDate(d.date)) + ' · Day ' + dayNo(d.date), '') + (d.specs.some(s => s.empty.length) ? `<section class="rest" data-f="rest">${listHTML(d, null)}</section>` : '') + (d.quiz.length || d.recall.length ? '<div class="grid"><a class="btn tap" href="#self-check">복습 보기</a></div>' : '') + footHTML();
     const c = rowOf(pk, '진료 결정 변화'), f = rowOf(pk, '환자군 빈도'), t = pk.score && pk.score.total, len = pk.concl.length, done = d.quiz.filter((q, i) => S.shown[d.date + ':' + i]).length;
     const st = (n, r) => r ? `<div class="h-st"><span>${n}</span><b class="num">${r.pt}<small>/${r.max}</small></b><i><u style="width:${r.pt / r.max * 100}%"></u></i></div>` : '', stats = [st('진료 결정 변화', c), st('내 환자군 빈도', f), st('합계', t)].filter(Boolean);
     const fig = heroFig(pk), cards = [d.case && 'case', d.quiz.length && 'quiz', d.recall.length && 'recall'].filter(Boolean).length;
     const left = `<section class="hero" data-f="hero">${hbar()}${weekHTML()}
       <div class="h-in${fig ? '' : ' nofig'}"><div class="h-txt"><p class="h-eye" data-f="dayhead"><b>${esc(koDate(d.date))} · Day ${dayNo(d.date)}</b><span>오늘의 한 편 · ${esc(sp(pk.sp))}</span></p>
-        <h1 class="h-big${len > 110 ? ' xs' : len > 75 ? ' s' : len > 45 ? ' m' : ''}" data-f="concl">${esc(pk.concl)}</h1>
-        <p class="h-ttl">${nb(pk.title)}${pk.journal ? `\u00A0· <span>${esc(pk.journal)}</span>` : ''}</p>
-        ${pk.chg ? `<div class="h-chg" data-f="change"><b>${esc(pk.chg[0])}</b><p>${esc(pk.chg[1])}</p></div>` : ''}
+        <h1 class="h-big${len > 110 ? ' xs' : len > 75 ? ' s' : len > 45 ? ' m' : ''}" data-f="concl">${eg(pk.concl)}</h1>
+        ${pk.concl === pk.title && !pk.journal ? '' : `<p class="h-ttl">${pk.concl === pk.title ? '' : nb(pk.title) + (pk.journal ? '\u00A0· ' : '')}${pk.journal ? `<span>${esc(pk.journal)}</span>` : ''}</p>`}
+        ${pk.chg ? `<div class="h-chg" data-f="change"><b>${esc(pk.chg[0])}</b><p>${eg(pk.chg[1])}</p></div>` : ''}
         <div class="h-btn"><button type="button" class="btn w tap" data-act="read" data-id="${esc(pk.id)}" data-f="readbtn">전체 읽기${ic('r')}</button><button type="button" class="btn g tap" data-act="play-item" data-id="${esc(pk.id)}">${ic('play')}듣기</button></div></div>
         ${fig}</div>
       ${stats.length ? `<div class="h-stats n${stats.length}" data-f="herostats">${stats.join('')}</div>` : '<div class="h-end"></div>'}
@@ -287,12 +293,20 @@ window.StudyApp = (function () {
     ${res ? `<button type="button" class="resume tap" data-act="pl-resume" data-f="resume"><b class="num">이어 듣기 ${C.clock(res)}</b><span>${esc((c => c ? [c.label, c.title].filter(Boolean).join(' · ') : '')(a.chs.filter(c => c.start <= res).pop()))}</span>${ic('r')}</button>` : ''}
     <div class="split">
       <section class="chs" data-f="chapters"><div class="rest-h"><h2>${leg ? '묶음' : '장 목록'}</h2><small>누르면 ${leg ? '그 묶음만' : '그 장부터'} 재생</small></div>
-        ${!leg && a.groups.length ? `<div class="chips" role="group" aria-label="과목별로 바로 가기" data-f="plgroups"><button type="button" class="pill tap" data-act="pl-group" data-k="__all">처음부터</button>${a.groups.map(g => `<button type="button" class="pill tap${started(a) && i0 >= g.first && i0 <= g.last ? ' on' : ''}" data-act="pl-group" data-k="${esc(g.key)}">${esc(g.label)} <span class="num">${C.clock(g.end - g.start)}</span></button>`).join('')}</div>` : ''}
+        ${!leg && a.groups.length ? `<div class="chips" role="group" aria-label="과목별로 바로 가기" data-f="plgroups"><button type="button" class="pill tap" data-act="pl-group" data-k="__all">처음부터</button>${a.groups.map(g => `<button type="button" class="pill tap${started(a) && i0 >= g.first && i0 <= g.last ? ' on' : ''}" data-act="pl-group" data-k="${esc(g.key)}">${esc(g.label)} <span class="num">${C.clock(endOf(a, g.last) - g.start)}</span></button>`).join('')}</div>` : ''}
         <ol class="rows">${leg ? ct.clips.map((c, i) => `<li class="row${ct.current() === c.key ? ' on' : ''}"><button type="button" class="row-h tap" data-act="pl-clip" data-k="${esc(c.key)}"><span class="row-n num">${String(i + 1).padStart(2, '0')}</span><span class="row-x"><b>${nb(c.label)}</b>${c.sec ? `<small class="num">${C.clock(c.sec)}</small>` : ''}</span></button></li>`).join('')
-        : a.chs.map((c, i) => { const it = items().find(x => x.id === C.chapterItem(c.id)); return `<li class="row${started(a) && i0 === i ? ' on' : ''}" data-ch="${i}"><button type="button" class="row-h tap" data-act="pl-ch" data-i="${i}"><span class="row-n num">${String(i + 1).padStart(2, '0')}</span><span class="row-x"><small>${c.label ? esc(c.label) + ' · ' : ''}<span class="num">길이 ${C.clock(c.end - c.start)} · ${C.clock(c.start)}부터</span></small><b>${nb(c.title)}</b></span></button>${it ? `<button type="button" class="ch-r tap" data-act="read" data-id="${esc(it.id)}" aria-label="${esc(c.title)} 화면에서 읽기">읽기</button>` : ''}</li>`; }).join('')}</ol></section>
+        : a.chs.map((c, i) => { const it = items().find(x => x.id === C.chapterItem(c.id)); return `<li class="row${started(a) && i0 === i ? ' on' : ''}" data-ch="${i}"><button type="button" class="row-h tap" data-act="pl-ch" data-i="${i}"><span class="row-n num">${String(i + 1).padStart(2, '0')}</span><span class="row-x"><small>${c.label ? esc(c.label) + ' · ' : ''}<span class="num">길이 ${C.clock(chLen(a, i))} · ${C.clock(c.start)}부터</span></small><b>${nb(c.title)}</b></span></button>${it ? `<button type="button" class="ch-r tap" data-act="read" data-id="${esc(it.id)}" aria-label="${esc(c.title)} 화면에서 읽기">읽기</button>` : ''}</li>`; }).join('')}</ol></section>
       <section class="col"><div class="card sec" data-f="rate"><div class="sec-h"><h2>재생 속도</h2><small class="num">지금 ${rateTxt(ct.rate())}</small></div><div class="rates">${ct.rates.map(r => `<button type="button" class="pill tap${ct.rate() === r ? ' on' : ''}" data-act="pl-rate" data-r="${r}" aria-pressed="${ct.rate() === r}">${rateTxt(r)}</button>`).join('')}</div></div>
-        ${leg ? '' : `<div class="card sec"><div class="sw" data-f="only"><span id="only-l"><b>고른 과목·장만 듣고 멈추기</b><small>끄면 다음 장으로 이어집니다</small></span><button type="button" role="switch" class="tap" data-act="pl-only" aria-labelledby="only-l" aria-checked="${ct.only()}"><i></i></button></div></div>`}</section>
+        ${leg ? '' : `<div class="card sec"><div class="sw" data-f="only"><span id="only-l"><b>고른 과목·장만 듣고 멈추기</b><small>끄면 다음 장으로 이어집니다</small></span><button type="button" role="switch" class="tap" data-act="pl-only" aria-labelledby="only-l" aria-checked="${ct.only()}"><i></i></button></div></div>`}${nowCard(a)}</section>
     </div>`;
+  }
+  /* 넓은 화면의 듣기: 오른쪽 칸 아래가 비지 않게, 지금 듣는 장의 글(듣기 전에는 오늘의 한 편)을 원고 그대로 보인다. 좁은 화면에서는 그리지 않는다(CSS). */
+  function nowCard(a) {
+    const on = started(a) && !a.control.legacy, c = on ? a.chs[a.control.chapter()] : null, it = c ? items().find(x => x.id === C.chapterItem(c.id)) : lead();
+    if (c && !it) return S.d.recall.length ? `<div class="card sec now" data-f="nowread"><div class="sec-h"><h2>한 장 복습</h2><small class="num">${S.d.recall.length}줄</small><a class="more" href="#recall-card">복습 화면</a></div><ul class="rc">${S.d.recall.map(x => `<li>${ml(x)}</li>`).join('')}</ul></div>` : '';
+    if (!it) return ''; const sum = it.blocks.find(b => b[0] === '요약'), figs = [...new Set([it.vd, it.vr])].filter(k => k >= 0).map(k => vizHTML(JSON.stringify(it.viz[k]))).join('');
+    return `<div class="card sec now" data-f="nowread"><div class="sec-h"><h2>${on ? '지금 듣는 글' : '오늘의 한 편'}</h2><small>${nb(sp(it.sp))}${it.journal ? '\u00A0· ' + esc(it.journal) : ''}</small><button type="button" class="more tap" data-act="read" data-id="${esc(it.id)}">화면에서 읽기</button></div>
+      <h3>${nb(it.title)}</h3>${it.find ? `<p class="rd-find">${eg(it.find)}</p>` : ''}${it.kp.length ? kpHTML(it.kp) : sum ? `<div class="rd-lead">${md(sum[1])}</div>` : ''}${it.chg ? `<p class="row-c"><b>${esc(it.chg[0])}</b><span>${eg(it.chg[1])}</span></p>` : ''}${figs}${it.score ? scoreHTML(it.score, true) : ''}</div>`;
   }
   /* ── 화면: 지난 공부 ── */
   const titleOf = ds => S.d && S.d.date === ds && lead() ? lead().title : S.titles[ds] || '';
@@ -331,9 +345,10 @@ window.StudyApp = (function () {
   }
   /* 협의실: 자료·판별은 공용 코어(assets/collab-core.js), 전체 화면은 collab.html. 더보기를 열 때만 불러온다. */
   let collabData = null, collabMsg = '불러오는 중입니다', collabLoad = null;
+  const cOpen = i => S.cth[i] == null ? PC.matches && +i === 0 : !!S.cth[i]; // 넓은 화면에서는 첫 주제를 펼쳐 둔다(칸이 화면 바닥까지 닿으므로)
   function collabHTML() {
     const k = window.CollabCore, d = collabData, notes = [collabMsg, ...((d && d.notes) || [])].filter(Boolean).map(x => `<p class="note top" role="status">${esc(x)}</p>`).join('');
-    const topics = d ? d.topics.map((t, i) => { const ms = d.msgs.filter(m => m.topic === t.title), open = !!S.cth[i];
+    const topics = d ? d.topics.map((t, i) => { const ms = d.msgs.filter(m => m.topic === t.title), open = cOpen(i);
       return `<div class="th${open ? ' open' : ''}"><button type="button" class="tap" data-act="collab" data-i="${i}" aria-expanded="${open}"><b>${esc(t.title)}</b><small class="num">${esc(k.topicState(t.state))} · 대화 ${ms.length}개</small>${ic('d')}</button>${open ? `<ol>${ms.map(m => `<li><p class="th-w"><b>${esc(m.llm)}</b>${k.isProposal(m.body) ? '<span class="tagc">제안</span>' : ''}<span>${esc([m.role, m.at ? k.kst(m.at) : '시각 없음'].filter(Boolean).join(' · '))}</span><a href="${esc(m.link)}" target="_blank" rel="noopener noreferrer">원문</a></p><div class="blk sm">${mb(m.body)}</div></li>`).join('')}</ol>` : ''}</div>`; }).join('') || (notes ? '' : '<p class="note top">아직 열린 주제가 없습니다.</p>') : '';
     return notes + topics + `<p class="note">깃허브 이슈(라벨 <code>llm-collab</code>)나 협의 파일에 글을 덧붙이면 여기에 나타납니다. 변경은 병우님 승인 뒤에만 적용합니다. <a href="collab.html">협의실 전체 화면</a></p>`;
   }
@@ -346,7 +361,7 @@ window.StudyApp = (function () {
   /* ── 불러오는 중 · 실패 ── */
   const bandState = (h, p, btn) => `<section class="band state" data-f="state">${PC.matches ? hbar('오늘') : hbar()}${weekHTML()}<div class="b-in st"><div role="status"><p class="lp-now">${h}</p>${p ? `<p class="b-sub">${p}</p>` : ''}</div>${btn ? `<div class="btns">${btn}</div>` : ''}</div></section>`;
   const errBtns = w => `<button type="button" class="btn ${w ? 'w' : 'o s'} tap" data-act="retry">다시 불러오기</button>${CAL.available.size ? `<button type="button" class="btn ${w ? 'g' : 's'} tap" data-act="latest">최신 공부 보기</button>` : ''}`;
-  const errText = () => (S.err.date ? (S.err.date.slice(0, 4) !== today().slice(0, 4) ? S.err.date.slice(0, 4) + '년 ' : '') + koDate(S.err.date) + ' ' : '') + '공부를 불러오지 못했습니다';
+  const errText = () => (S.err.date ? koDate(S.err.date) + ' ' : '') + '공부를 불러오지 못했습니다';
   const missHTML = () => `<div class="miss" role="status" data-f="loaderr"><b>${esc(errText())}</b><p>연결 상태를 확인하거나 다른 날짜를 골라 주세요.</p><div class="btns">${errBtns()}</div></div>`;
   const waitHTML = () => S.err ? `<div data-f="loaderr">${bandState(esc(errText()), '연결 상태를 확인하거나 다른 날짜를 골라 주세요.', errBtns(true))}</div>${footHTML()}` : bandState('공부를 불러오고 있습니다', '', '');
 
@@ -367,7 +382,7 @@ window.StudyApp = (function () {
     $('#tabbar').innerHTML = NAV.map(([k, t, h]) => `<a class="tap" href="${h}" data-act="nav" data-v="${k}"${tab === k ? ' aria-current="page"' : ''}>${ic(k)}${t}</a>`).join('');
     $('#rail').innerHTML = `<a class="brand tap" href="./" data-act="home" aria-label="땡이네 공부 최신 글" data-f="brand"><img src="${ICON}" alt="" width="40" height="40"><span>땡이네 공부</span></a>
       <div class="r-nav">${NAV.map(([k, t, h]) => `<a class="tap" href="${h}" data-act="nav" data-v="${k}"${tab === k ? ' aria-current="page"' : ''}>${ic(k)}${t}</a>`).join('')}</div>
-      ${ds ? `<div class="r-day" data-f="railday"><small>보고 있는 날</small><b class="num">${esc(koDate(ds))}</b><span>Day ${dayNo(ds)}${(S.d ? S.d.specs.map(s => s.key) : CYCLE[dayNo(ds) - 1] || []).map(k => '\u00A0· ' + esc(sp1(k))).join('')}</span>${latest() && ds !== latest() ? '<button type="button" class="btn g s tap" data-act="latest">최신 공부로</button>' : ''}</div>` : ''}
+      ${ds ? `<div class="r-day" data-f="railday"><small>보고 있는 날${yr(ds) ? ' · ' + esc(yr(ds).trim()) : ''}</small><b class="num">${esc(md0(ds))}</b><span>Day ${dayNo(ds)}${(S.d ? S.d.specs.map(s => s.key) : CYCLE[dayNo(ds) - 1] || []).map(k => '\u00A0· ' + esc(sp1(k))).join('')}</span>${latest() && ds !== latest() ? '<button type="button" class="btn g s tap" data-act="latest">최신 공부로</button>' : ''}</div>` : ''}
       ${navigator.onLine === false ? `<p class="r-net" data-f="net">${ic('off')}<span>오프라인 · 저장된 글</span></p>` : ''}
       <div class="r-mini" id="rmini">${mh}</div>
       <div class="r-set"><button type="button" class="tap" data-act="dark" aria-pressed="${ui.dark}">${ic('moon')}어두운 화면</button><button type="button" class="tap" data-act="big" aria-pressed="${ui.big}">${ic('big')}글자 크게</button></div>`;
@@ -483,9 +498,9 @@ window.StudyApp = (function () {
     dark: () => { ui.dark = !ui.dark; ls.set(K.ui, ui); theme(); draw({ keep: true }); }, big: () => { ui.big = !ui.big; ls.set(K.ui, ui); theme(); draw({ keep: true }); },
     'pos-clear': () => { S.pos = {}; S.pages = {}; ls.set(K.pos, S.pos); ls.set(K.page, S.pages); S.item = null; S.page = 0; draw({ keep: true }); toast('읽던 자리를 지웠습니다'); },
     install: () => { if (S.install) { const p = S.install; S.install = null; p.prompt(); } else toast(matchMedia('(display-mode: standalone)').matches ? '이미 앱으로 열려 있습니다' : '브라우저 메뉴의 ‘홈 화면에 추가’로 설치합니다'); },
-    refresh: async () => { S.checking = true; draw({ keep: true }); const had = S.d && S.d.date; await StudyApp.recheck().catch(() => {}); S.checking = false; const l = latest();
-      if (l && l !== had) { landing = 'today'; loadAndRender(l, { history: true }); } else { draw({ keep: true }); toast(navigator.onLine === false ? '연결이 없어 확인하지 못했습니다' : l ? koDate(l) + ' 글이 최신입니다' : '날짜 목록을 받지 못했습니다'); } },
-    collab: a => { S.cth[a.dataset.i] = !S.cth[a.dataset.i]; paintCollab(); }, 'collab-re': () => loadCollab(true),
+    refresh: async () => { S.checking = true; draw({ keep: true }); const had = latest(); await StudyApp.recheck().catch(() => {}); S.checking = false; const l = latest();
+      if (l && (l !== had || !S.d)) { landing = 'today'; loadAndRender(l, { history: true }); } else { draw({ keep: true }); toast(navigator.onLine === false ? '연결이 없어 확인하지 못했습니다' : l ? koDate(l) + ' 글이 최신입니다' : '날짜 목록을 받지 못했습니다'); } },
+    collab: a => { S.cth[a.dataset.i] = !cOpen(a.dataset.i); paintCollab(); }, 'collab-re': () => loadCollab(true),
     play: need(p => { const r = p.control.resumeAt ? p.control.resumeAt() : 0; if (r) p.control.resume(); else p.control.toggle(); }),
     'play-item': need((p, a) => { const k = C.chapterIndex(p.chs, a.dataset.id); if (k >= 0) p.control.playChapter(k); else toast('이 글의 음원은 아직 없습니다'); }),
     'pl-ch': need((p, a) => { const i = +a.dataset.i; if (started(p) && p.control.chapter() === i) p.control.toggle(); else p.control.playChapter(i); }),
@@ -509,8 +524,8 @@ window.StudyApp = (function () {
     if (shownView() === 'read' || (shownView() === 'today' && PC.matches)) { if (!cur()) return; e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
     else if (e.key === 'ArrowLeft' && S.view === 'quiz' && items().length) { e.preventDefault(); const it = items().pop(); openItem(it.id, C.pagesOf(it).length - 1); }
   });
-  addEventListener('hashchange', () => { if (!S.d) return; const h = hashNow(); if (h === hashFor()) return; const spot = route(); draw({ top: true, paneTop: true }); bring(spot); });
-  addEventListener('popstate', () => { if (!S.d) return; const q = new URLSearchParams(location.search).get('date'); if ((q || latest()) !== S.d.date) return; if (hashNow() === hashFor()) return; const spot = route(); draw({ top: true, paneTop: true }); bring(spot); });
+  addEventListener('hashchange', () => { if (!S.d && !S.err) return; const h = hashNow(); if (h === hashFor()) return; const spot = route(); draw({ top: true, paneTop: true }); bring(spot); });
+  addEventListener('popstate', () => { if (!S.d && !S.err) return; const q = new URLSearchParams(location.search).get('date'); if (S.d ? (q || latest()) !== S.d.date : (q || '') !== S.err.date) return; if (hashNow() === hashFor()) return; const spot = route(); draw({ top: true, paneTop: true }); bring(spot); });
   PC.addEventListener('change', () => { if (S.view === 'today' && S.item && !PC.matches && S.page) S.view = 'read'; draw({ top: true }); });
   addEventListener('online', () => draw({ keep: true })); addEventListener('offline', () => draw({ keep: true }));
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.install = e; });
