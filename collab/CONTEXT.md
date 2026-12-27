@@ -49,7 +49,7 @@
 - 시각자료: ```` ```visual ```` JSON 블록을 공용 렌더러(`assets/content-visuals.js`)가 그린다. 유형 `research-design`(`#### 어떤 연구`), `event-bars`·`effect-ci`·`comparison-bars`(`#### 주요 결과`). 모든 수치·분모·단위·CI는 연 원문에서만, `source`에 URL·위치·실제 확인일. 스키마 통과는 사실 검증이 아니다.
 - 표, 콜아웃(`> [!NOTE]` 등), 순차 `flow` 블록 지원. 원시 HTML은 이스케이프된다.
 - 색: 밝은 배경 + 네이비/틸(`index.html`의 CSS 변수). 글자 대비는 충분히 유지, 터치 대상 44px 이상. 병우님은 아이폰을 쓴다(390×844 기준 확인).
-- CSS/JS를 바꾸면 `sw.js`의 `CACHE_VERSION`(현재 v41)과 관련 `?v=` 값을 함께 올린다.
+- CSS/JS를 바꾸면 `sw.js`의 `CACHE_VERSION`(현재 v42)과 관련 `?v=` 값을 함께 올린다.
 - 협의실 공용 코어 `assets/collab-core.js`는 daily-briefings가 원본이다. 이 저장소에서 직접 고치지 말고 원본을 고친 뒤 복사하며, `scripts/check-collab-sync.sh`로 확인한다.
 
 ## 7. 하지 말 것 (앱 고유)
