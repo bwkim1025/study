@@ -78,7 +78,7 @@
     for (const [key, name] of BLOCKS) {
       let text = raw[key]; if (!text) continue;
       if (key === 'score') it.score = parseScore(text);
-      for (const p of splitFences(text)) if (p.t === 'visual') { try { it.viz.push(JSON.parse(p.text)); } catch (_) { /* 원고 그대로 본문에 보인다 */ } }
+      for (const p of splitFences(text)) if (p.t === 'visual') { try { it.viz.push(parseVisual(p.text)); } catch (_) { /* 원고 그대로 본문에 보인다 */ } }
       if (key === 'pageKey') {
         const rest = [];
         for (const l of text.split('\n')) { const m = l.match(/^\s*[-*]\s+\*\*(.+?)\*\*\s*(.*)$/); if (m) it.kp.push([plain(m[1]).replace(/[:：]$/, ''), m[2].replace(/^[:：]\s*/, '')]); else rest.push(l); }
@@ -151,6 +151,13 @@
   function weekOf(ds, today) { let end = addDays(ds, 3); if (end > today) end = today < ds ? ds : today; return Array.from({ length: 7 }, (_, k) => addDays(end, k - 6)); }
   const neighbours = (avail, ds) => { const a = [...avail].sort(); return { prev: a.filter(x => x < ds).pop() || '', next: a.find(x => x > ds) || '' }; };
 
+  /* 날짜에 붙이는 해: 올해(한국 날짜)가 아닌 날만 'YYYY년 '을 붙인다. 해가 바뀐 뒤 지난해 글과 올해 글이 섞이지 않게. */
+  const yearOf = (ds, today) => { const y = String(ds || '').slice(0, 4); return /^\d{4}$/.test(y) && y !== String(today || '').slice(0, 4) ? y + '년 ' : ''; };
+  /* 줄바꿈 규칙: 닫는 괄호·숫자·영문 뒤의 조사('0.83)과', '17명', 'RCT에서'), 숫자 범위('0.60-0.83', '−72.6~−20.7'), 값에 붙은 괄호 숫자('44명(5.1%)')는 줄 끝에서 갈라지지 않게
+     보이지 않는 이음 글자(U+2060)로 묶는다. 글자와 숫자는 바꾸지 않는다. */
+  const WJ = '\u2060';
+  const glue = s => String(s == null ? '' : s).replace(/([0-9A-Za-z%)\]”’])(?=[가-힣])/g, '$1' + WJ).replace(/(\d)([-–~])(?=[\d−+-])/g, '$1$2' + WJ).replace(/([가-힣%])(?=\([\d−+-])/g, '$1' + WJ);
+
   /* ── 주소의 # ── 예전 주소(#item-… #specialty-… #self-check #recall-card)와 새 화면 이름을 함께 받는다. */
   const VIEWS = ['today', 'read', 'quiz', 'listen', 'days', 'more'];
   function parseHash(id) {
@@ -168,10 +175,18 @@
 
   /* ── 숫자 ── 원고의 자릿수를 줄이거나 반올림하지 않는다. */
   const decimals = v => (String(v).split('.')[1] || '').length;
+  /* 그림 자료의 숫자는 읽는 순간 1.00이 1로, −0.00이 0으로 바뀐다. 원고에 적힌 모양을 따로 적어 두었다가(written) 자릿수와 부호를 원고대로 보인다.
+     적힌 모양을 알 수 없는 브라우저에서는 예전처럼 숫자만으로 보인다. */
+  const SRC = new WeakMap();
+  function parseVisual(text) {
+    return JSON.parse(text, function (k, v, c) { if (typeof v === 'number' && c && typeof c.source === 'string' && /^-?\d+(\.\d+)?$/.test(c.source)) { let m = SRC.get(this); if (!m) SRC.set(this, m = {}); m[k] = c.source; } return v; });
+  }
+  const written = (o, k) => (o && typeof o === 'object' && SRC.get(o) || {})[k] || '';
+  const decimalsOf = (o, k) => { const w = written(o, k); return w ? (w.split('.')[1] || '').length : decimals(o[k]); };
   function num(v, dp, sign) {
     if (typeof v !== 'number' || !isFinite(v)) return String(v == null ? '' : v);
     const s = /e/i.test(String(v)) ? String(Math.abs(v)) : (dp == null ? String(Math.abs(v)) : Math.abs(v).toFixed(Math.max(dp, decimals(v))));
-    const [a, b] = s.split('.'); return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + (/e/i.test(s) ? s : a.replace(/\B(?=(\d{3})+$)/g, ',') + (b ? '.' + b : ''));
+    const [a, b] = s.split('.'); return (v < 0 || Object.is(v, -0) ? '−' : sign && v > 0 ? '+' : '') + (/e/i.test(s) ? s : a.replace(/\B(?=(\d{3})+$)/g, ',') + (b ? '.' + b : ''));
   }
   /* 신뢰구간 축: 비율은 로그 축. 기준값(비율 1, 차이 0)이 늘 축 안에 있다. */
   function ciAxis(e) {
@@ -184,12 +199,13 @@
   /* ── 듣기 ── 음원 목차의 id는 item-FAMILY-0 또는 item-SPECIALTY_FAMILY-0 두 모양이 있다. */
   const chapterItem = id => String(id || '').replace(/^item-SPECIALTY_/, 'item-');
   const chapterIndex = (chs, itemId) => (chs || []).findIndex(c => chapterItem(c.id) === itemId);
-  const clock = s => { s = Math.max(0, Math.floor(Number(s) || 0)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + r : m + ':' + r; };
-  const span = s => s >= 90 ? Math.round(s / 60) + '분' : Math.round(s) + '초';
+  const sec = s => { s = Number(s); return isFinite(s) && s > 0 ? s : 0; }; // 길이를 모르는 음원(NaN·Infinity)은 0으로
+  const clock = s => { s = Math.floor(sec(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = String(s % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + r : m + ':' + r; };
+  const span = s => { s = sec(s); return s >= 90 ? Math.round(s / 60) + '분' : Math.round(s) + '초'; };
 
   /* ── 읽던 자리 ── study-v3-pos(날짜→카드 id)는 예전 모양 그대로, 쪽 번호만 새 키에 따로 둔다. */
   const trim = (o, n) => { Object.keys(o).sort().reverse().slice(n).forEach(k => { delete o[k]; }); return o; };
 
-  const api = Object.freeze({ BLOCKS, PAPER, REVIEW, LAST_PAGE, VIEWS, plain, splitTitle, parseScore, rowOf, firstSentence, splitFences, stepsOf, model, quizOf, introOf, itemsOf, pick, pagesOf, parts, addDays, dayNo, weekOf, neighbours, parseHash, decimals, num, ciAxis, chapterItem, chapterIndex, clock, span, trim });
+  const api = Object.freeze({ BLOCKS, PAPER, REVIEW, LAST_PAGE, VIEWS, plain, splitTitle, parseScore, rowOf, firstSentence, splitFences, stepsOf, model, quizOf, introOf, itemsOf, pick, pagesOf, parts, addDays, dayNo, weekOf, neighbours, yearOf, glue, WJ, parseHash, decimals, parseVisual, written, decimalsOf, num, ciAxis, chapterItem, chapterIndex, clock, span, trim });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else scope.StudyCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

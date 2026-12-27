@@ -120,3 +120,45 @@ test('서비스 워커가 화면 파일을 index.html과 같은 주소로 저장
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   for (const [, url] of index.matchAll(/(?:src|href)="(assets\/[^"]+\?v=\d+)"/g)) assert.ok(sw.includes(url) || (/content-visuals/.test(url) && sw.includes("'?v=18'")), url);
 });
+
+/* ── 2026-12-27 다시 점검하며 더한 시험 ── */
+test('날짜의 해: 올해가 아닌 날에만 붙는다(해가 바뀌는 날 포함)', () => {
+  assert.equal(C.yearOf('2026-12-31', '2026-12-31'), ''); assert.equal(C.yearOf('2026-12-31', '2027-01-01'), '2026년 ');
+  assert.equal(C.yearOf('2027-01-01', '2026-12-31'), '2027년 '); assert.equal(C.yearOf('', '2027-01-01'), ''); assert.equal(C.yearOf('2026-05-09', '2027-05-09'), '2026년 ');
+});
+
+test('해를 넘는 날짜 계산: 7일 띠·앞뒤 회차·Day', () => {
+  assert.deepEqual(C.weekOf('2027-01-01', '2027-01-01'), ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']);
+  assert.deepEqual(C.weekOf('2026-12-30', '2027-01-02').slice(-3), ['2026-12-31', '2027-01-01', '2027-01-02']);
+  assert.deepEqual(C.weekOf('2026-12-31', '2027-01-01').slice(-2), ['2026-12-31', '2027-01-01']); // 새 글이 아직 없는 1월 1일 새벽
+  assert.deepEqual(C.neighbours(new Set(['2026-12-30', '2027-01-01', '2027-01-02']), '2027-01-01'), { prev: '2026-12-30', next: '2027-01-02' });
+  assert.equal(C.addDays('2026-12-31', 1), '2027-01-01'); assert.equal(C.parts('2027-01-01').wd, 5);
+  const idx = JSON.parse(fs.readFileSync(path.join(root, 'briefings', 'index.json'), 'utf8'));
+  for (const f of idx.files) { assert.equal(C.dayNo(f.date, f.file), f.day, f.file); assert.match(f.file, new RegExp('^' + f.date + '-day' + f.day + '\\.md$')); }
+  assert.equal(C.dayNo('2027-01-01', '2027-01-01-day3.md'), 3); // 파일 이름이 먼저
+});
+
+test('줄바꿈 규칙: 조사와 숫자 범위를 묶고 글자는 바꾸지 않는다', () => {
+  const W = C.WJ, t = '위험비 0.70(95% CI 0.60-0.83)과 사망 0.44(0.26-0.76)였고 −53.4%(−72.6~−20.7) 17명 RCT에서 5.1%와';
+  const g = C.glue(t);
+  assert.equal(g.split(W).join(''), t);
+  for (const k of ['0.83)' + W + '과', '0.60-' + W + '0.83', '0.76)' + W + '였고', '−72.6~' + W + '−20.7', '17' + W + '명', 'RCT' + W + '에서', '5.1%' + W + '와']) assert.ok(g.includes(k), k);
+  assert.equal(C.glue('44명(5.1%)이었고 가(나)'), '44' + W + '명' + W + '(5.1%)' + W + '이었고 가(나)');
+  assert.equal(C.glue('가 나 다'), '가 나 다'); assert.equal(C.glue(null), ''); assert.equal(C.glue('a-b 1 - 2'), 'a-b 1 - 2');
+});
+
+test('듣기 시간: 길이를 모르는 음원에도 NaN·Infinity를 보이지 않는다', () => {
+  for (const v of [NaN, Infinity, -Infinity, undefined, null, 'x', -3]) { assert.equal(C.clock(v), '0:00'); assert.equal(C.span(v), '0초'); }
+  assert.equal(C.clock(3725), '1:02:05'); assert.equal(C.span(89), '89초'); assert.equal(C.span(90), '2분');
+});
+
+test('그림 숫자: 원고에 적힌 자릿수와 부호(1.00, −0.00)를 지킨다', () => {
+  const v = C.parseVisual('{"estimate":-0.00,"pValue":1.00,"interval":{"low":-2.08,"high":2.08},"rows":[{"value":16.0},{"value":12}],"n":1847}');
+  assert.equal(v.pValue, 1); assert.equal(v.rows[0].value, 16);
+  if (C.written(v, 'pValue')) { // 적힌 모양을 알려 주는 실행 환경에서만
+    assert.equal(C.written(v, 'pValue'), '1.00'); assert.equal(C.decimalsOf(v, 'estimate'), 2); assert.equal(C.decimalsOf(v.rows[0], 'value'), 1); assert.equal(C.decimalsOf(v.rows[1], 'value'), 0);
+  }
+  assert.equal(C.decimalsOf({ value: 1.25 }, 'value'), 2);
+  assert.equal(C.num(-0, 2, true), '−0.00'); assert.equal(C.num(0, 2, true), '0.00'); assert.equal(C.num(-2.08, 2, true), '−2.08'); assert.equal(C.num(2.08, 2, true), '+2.08');
+  for (const f of files.slice(-12)) for (const it of C.itemsOf(day(f).d)) for (const x of it.viz) assert.equal(typeof x.type, 'string', f);
+});
