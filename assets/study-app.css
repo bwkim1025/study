@@ -584,6 +584,22 @@ html.study-plain #engine{max-width:52rem;margin:0 auto;padding:1rem 1.25rem 3rem
 .study-plain .quiz-option{display:flex;gap:.5rem;align-items:baseline;padding:.3rem 0}.study-plain .quiz-options{border:0;padding:0;margin:.4rem 0}
 .study-plain .sp-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem;margin-top:1.6rem}.study-plain .sp-head h2{margin:0}.study-plain .sp-title small{margin-left:.4rem;font-weight:500;color:var(--ink-3)}
 .study-plain .item-cat{margin-right:.4rem;font-size:.8125rem;color:var(--accent);font-weight:700}
+/* ── 꾸밈 움직임 두 곳(투자 첫 화면의 빛나는 점과 같은 결: 앱 색 면 위의 흰빛, transform·opacity만, 느리고 옅게, 글자를 가리거나 자리를 밀지 않는다) ──
+   1) 오늘: '오늘의 한 편' 그림의 추정값 점에서 얇은 고리가 천천히 퍼져 나간다(2.8초). 막대 그림인 날은 막대가 처음 한 번 자란다(0.9초).
+   2) 복습: 마지막 문제까지 확인한 그 순간, 점들이 차례로 톡 튀고 고리가 한 번 퍼진다(1.1초, 한 번). */
+.hfig .ci-d::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 .09rem rgba(255,255,255,.75);opacity:0;animation:fx-ping 2.8s ease-out var(--fx-d,0ms) infinite;pointer-events:none}
+@keyframes fx-ping{0%{transform:scale(.8);opacity:.85}75%,100%{transform:scale(3);opacity:0}}
+.hfig.fx-in .bar-t i,.hfig.fx-in .arm-t i{transform-origin:left center;animation:fx-grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fx-grow{from{transform:scaleX(0)}}
+.band.fx-all .b-dots i{animation:fx-dot .5s cubic-bezier(.3,1.5,.5,1) calc(var(--fx-d,0ms) + var(--i,0) * 110ms) both}
+.band.fx-all .b-dots i:last-child{position:relative}
+.band.fx-all .b-dots i:last-child::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 .09rem rgba(255,255,255,.8);opacity:0;animation:fx-burst .7s ease-out calc(var(--fx-d,0ms) + var(--i,0) * 110ms + 150ms) both;pointer-events:none}
+.band.fx-all .b-big{transform-origin:left bottom;animation:fx-num .6s cubic-bezier(.3,1.4,.5,1) var(--fx-d,0ms) both}
+@keyframes fx-dot{0%{transform:scale(.4)}60%{transform:scale(1.45)}100%{transform:none}}
+@keyframes fx-burst{0%{transform:scale(.8);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+@keyframes fx-num{0%{transform:none}45%{transform:scale(1.08)}100%{transform:none}}
+.fx-pause .hfig .ci-d::after,.fx-pause .hfig.fx-in .bar-t i,.fx-pause .hfig.fx-in .arm-t i,.fx-pause .band.fx-all .b-dots i,.fx-pause .band.fx-all .b-dots i::after,.fx-pause .band.fx-all .b-big{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.hfig .ci-d::after,.hfig.fx-in .bar-t i,.hfig.fx-in .arm-t i,.band.fx-all .b-dots i,.band.fx-all .b-dots i:last-child::after,.band.fx-all .b-big{animation:none!important}.hfig .ci-d::after,.band.fx-all .b-dots i:last-child::after{opacity:0}}
 /* ── 인쇄: 그날 글 전체 ── */
 #print{display:none}
 @media print{
