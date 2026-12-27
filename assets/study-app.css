@@ -395,7 +395,8 @@ code{font-size:.92em;background:var(--chip);padding:.05rem .3rem;border-radius:.
   body.has-mini{--mini:0rem}
   .app{display:grid;grid-template-columns:13rem minmax(0,1fr);padding-bottom:0}
   .tabbar,.mini{display:none!important}
-  .rail{display:flex;flex-direction:column;gap:1.4rem;position:sticky;top:0;height:100dvh;padding:1.4rem .9rem 1.1rem;background:var(--rail);color:#fff;overflow-y:auto}
+  .rail{display:flex;flex-direction:column;gap:1.4rem;position:sticky;top:0;height:100dvh;padding:1.4rem .9rem 1.1rem;background:var(--rail);color:#fff;overflow-y:auto;scrollbar-width:none}
+  .rail::-webkit-scrollbar{display:none}
   .rail .brand{margin:0 0 0 .35rem;font-size:1.125rem}.rail .brand img{width:2.4rem;height:2.4rem;border-radius:.7rem}
   .r-nav{display:grid;gap:.2rem}
   .r-nav a{display:flex;align-items:center;gap:.7rem;height:2.9rem;padding:0 .8rem;border-radius:.9rem;font-size:.9375rem;font-weight:680;color:rgba(255,255,255,.8);white-space:nowrap}
@@ -419,7 +420,7 @@ code{font-size:.92em;background:var(--chip);padding:.05rem .3rem;border-radius:.
   .b-in{padding:1.4rem var(--edge) 1.7rem}
   .two{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);align-items:start}
   .two-l{min-width:0;container-type:inline-size;min-height:100dvh;display:flex;flex-direction:column}.two-l>.foot{margin-top:auto}
-  .pane{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--card);box-shadow:-.06rem 0 0 var(--line);container-type:inline-size;overscroll-behavior:contain}
+  .pane{position:sticky;top:0;height:100dvh;overflow-y:auto;background:var(--card);box-shadow:-.06rem 0 0 var(--line);container-type:inline-size;overscroll-behavior:contain;scrollbar-width:none}
   .pane .rd{min-height:100%}
   .pane .rd-h{background:linear-gradient(100deg,var(--g-a),#8B70FF);padding-top:1.5rem;position:sticky;top:0;z-index:6}
   html.dark .pane .rd-h{background:linear-gradient(100deg,var(--g-a),#8B70FF)}
@@ -577,7 +578,7 @@ html.study-plain #engine{max-width:52rem;margin:0 auto;padding:1rem 1.25rem 3rem
   .now h3{font-size:1.1875rem;font-weight:780;line-height:1.45;letter-spacing:-.03em;margin:.2rem 0 .7rem}.now .kp{margin:.9rem 0}.now .sc{margin-bottom:0}.now .rc{margin-top:.2rem}
   .v-more .grid.g3{flex:1;grid-template-rows:auto auto minmax(min-content,1fr)}
   /* 복습: 오른쪽 칸은 왼쪽 칸과 같은 높이(화면 높이까지)로 늘고, 문제를 넘기는 동안 따라온다. 화면보다 길면 칸 안에서 넘긴다. */
-  .v-quiz .grid.g2>.col:last-child{position:sticky;top:var(--gap);align-self:stretch;max-height:calc(100dvh - var(--gap) * 2);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--gap)}
+  .v-quiz .grid.g2>.col:last-child{position:sticky;top:var(--gap);align-self:stretch;max-height:calc(100dvh - var(--gap) * 2);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:flex;flex-direction:column;gap:var(--gap)}
   .v-quiz .grid.g2>.col:last-child>:last-child{flex:1 0 auto}
 }
 /* 목록 화면(새 화면을 못 쓸 때): 보기는 한 줄에 하나, 화면에 안 보이는 안내 글은 숨긴다 */

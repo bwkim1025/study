@@ -3,8 +3,9 @@
 // globally: a sibling GitHub Pages app must keep its own offline content.
 const BASE = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = `study:${encodeURIComponent(BASE)}:`;
-const CACHE_VERSION = `${CACHE_PREFIX}v43-fable-study`;
+const CACHE_VERSION = `${CACHE_PREFIX}v44-fable-study`;
 // v43: 화면 파일 세 개(?v=3) — 간격 자(--gap·--edge·--pad)로 칸 사이·가장자리 여백 정리. 원고 파서와 저장 방식은 그대로.
+// v44: 화면 파일 세 개(?v=4) — 안쪽 스크롤 막대가 칸 사이 여백을 먹지 않게 정리.
 // v41: 화면을 study-app(공부 시안 페이블 1.0)으로 바꿈. 새 화면 파일 세 개도 앱 셸과 함께 저장.
 // v30: 2026-11-25 과목당 한 항목 형식(review 질환 정리 배지, 중요도 점수·한계·기전·진단·치료 블록) 파서 반영.
 // v41: 글꼴은 시안과 같은 Wanted Sans 한 파일.
@@ -17,7 +18,7 @@ const RAW_BRIEFINGS = '/bwkim1025/study/main/briefings/';
 const APP_SHELL = [BASE, BASE + 'index.html'];
 const VISUAL_ASSETS = ['assets/content-visuals.js', 'assets/content-visuals.css']
   .map((path) => BASE + path + '?v=18');
-const SCREEN_ASSETS = ['assets/study-app.css?v=3', 'assets/study-core.js?v=3', 'assets/study-app.js?v=3']
+const SCREEN_ASSETS = ['assets/study-app.css?v=4', 'assets/study-core.js?v=4', 'assets/study-app.js?v=4']
   .map((path) => BASE + path);
 const LISTEN_ASSETS = ['assets/podcast-listen.js?v=27', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
   .map((path) => BASE + path);
