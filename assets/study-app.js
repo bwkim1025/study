@@ -129,7 +129,8 @@ window.StudyApp = (function () {
       else r = barsHTML(vr.rows.slice(0, 4), vr.unit);
       if (r) h += `<div class="hf-r"><p class="vmea"><b>${esc(ttl)}</b>${mea ? ` · ${esc(mea)}` : ''}</p>${r}</div>`;
     }
-    return h ? `<figure class="hfig" data-f="herofig">${h}</figure>` : '';
+    const first = S.fxFig !== it.id + '|' + (S.d && S.d.date); S.fxFig = it.id + '|' + (S.d && S.d.date);
+    return h ? `<figure class="hfig${first ? ' fx-in' : ''}" data-f="herofig" style="--fx-d:-${Math.round(performance.now() % 2800)}ms">${h}</figure>` : '';
   }
   const meter = (pt, max) => `<span class="sc-b"><i style="width:${pt / max * 100}%"></i></span>`;
   function scoreHTML(sc, brief) {
@@ -267,8 +268,9 @@ window.StudyApp = (function () {
   /* ── 화면: 복습 ── */
   function quizHTML() {
     const d = S.d, n = d.quiz.length, done = d.quiz.filter((q, i) => S.shown[d.date + ':' + i]).length;
-    return `<section class="band" data-f="quizband">${hbar('복습')}<div class="b-in"><div><p class="h-eye"><b>${esc(koDate(d.date))} · Day ${dayNo(d.date)}</b><span>근거 읽기 → 확인 문제 → 한 장 복습</span></p>
-      <p class="b-big num">${done}<small> / ${n}문제 확인</small></p></div><div class="b-dots" aria-hidden="true">${d.quiz.map((q, i) => `<i class="${S.shown[d.date + ':' + i] ? 'on' : ''}"></i>`).join('')}</div></div></section>
+    const fx = n && done === n && S.fxQuiz && S.fxQuiz.date === d.date && performance.now() - S.fxQuiz.at < 1200 ? Math.round(S.fxQuiz.at - performance.now()) : null;
+    return `<section class="band${fx === null ? '' : ' fx-all" style="--fx-d:' + fx + 'ms'}" data-f="quizband">${hbar('복습')}<div class="b-in"><div><p class="h-eye"><b>${esc(koDate(d.date))} · Day ${dayNo(d.date)}</b><span>근거 읽기 → 확인 문제 → 한 장 복습</span></p>
+      <p class="b-big num">${done}<small> / ${n}문제 확인</small></p></div><div class="b-dots" aria-hidden="true">${d.quiz.map((q, i) => `<i class="${S.shown[d.date + ':' + i] ? 'on' : ''}" style="--i:${i}"></i>`).join('')}</div></div></section>
     <div class="grid g2">
       <section class="col" data-f="quizall" aria-label="확인 문제">${n ? d.quiz.map((q, i) => `<div class="card sec">${qHTML(d, i, true)}</div>`).join('') : '<div class="card sec"><p class="note top">이 날은 확인 문제가 없습니다.</p></div>'}
         <p class="note pad">고른 보기는 이 화면에서만 표시되고 저장하거나 채점하지 않습니다.</p></section>
@@ -494,7 +496,7 @@ window.StudyApp = (function () {
     cal: a => { S.calM += +a.dataset.d; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } draw({ keep: true }); }, 'rec-more': () => { S.recN += 20; draw({ keep: true }); },
     row: a => { if (PC.matches) openItem(a.dataset.id); else flip(S.open, S.d.date + a.dataset.id); }, read: a => { openItem(a.dataset.id); if (PC.matches) $('#pane').focus({ preventScroll: true }); },
     page: a => setPage(+a.dataset.p), 'page-step': a => step(+a.dataset.d), filter: a => { S.filter = a.dataset.k; draw({ keep: true }); }, emp: a => flip(S.emp, a.dataset.k),
-    'q-open': a => flip(S.qopen, S.d.date + ':' + a.dataset.i), 'q-sel': a => { const id = S.d.date + ':' + a.dataset.i; S.sel[id] = S.sel[id] === a.dataset.l ? null : a.dataset.l; draw({ keep: true }); }, 'q-ans': a => flip(S.shown, S.d.date + ':' + a.dataset.i), recall: () => { S.recall = !S.recall; draw({ keep: true }); },
+    'q-open': a => flip(S.qopen, S.d.date + ':' + a.dataset.i), 'q-sel': a => { const id = S.d.date + ':' + a.dataset.i; S.sel[id] = S.sel[id] === a.dataset.l ? null : a.dataset.l; draw({ keep: true }); }, 'q-ans': a => { const d = S.d, cnt = () => d.quiz.filter((q, i) => S.shown[d.date + ':' + i]).length, was = cnt(); S.shown[d.date + ':' + a.dataset.i] = !S.shown[d.date + ':' + a.dataset.i]; if (d.quiz.length && was < d.quiz.length && cnt() === d.quiz.length) S.fxQuiz = { date: d.date, at: performance.now() }; draw({ keep: true }); }, recall: () => { S.recall = !S.recall; draw({ keep: true }); },
     dark: () => { ui.dark = !ui.dark; ls.set(K.ui, ui); theme(); draw({ keep: true }); }, big: () => { ui.big = !ui.big; ls.set(K.ui, ui); theme(); draw({ keep: true }); },
     'pos-clear': () => { S.pos = {}; S.pages = {}; ls.set(K.pos, S.pos); ls.set(K.page, S.pages); S.item = null; S.page = 0; draw({ keep: true }); toast('읽던 자리를 지웠습니다'); },
     install: () => { if (S.install) { const p = S.install; S.install = null; p.prompt(); } else toast(matchMedia('(display-mode: standalone)').matches ? '이미 앱으로 열려 있습니다' : '브라우저 메뉴의 ‘홈 화면에 추가’로 설치합니다'); },
@@ -524,6 +526,7 @@ window.StudyApp = (function () {
     if (shownView() === 'read' || (shownView() === 'today' && PC.matches)) { if (!cur()) return; e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
     else if (e.key === 'ArrowLeft' && S.view === 'quiz' && items().length) { e.preventDefault(); const it = items().pop(); openItem(it.id, C.pagesOf(it).length - 1); }
   });
+  document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('fx-pause', document.hidden));
   addEventListener('hashchange', () => { if (!S.d && !S.err) return; const h = hashNow(); if (h === hashFor()) return; const spot = route(); draw({ top: true, paneTop: true }); bring(spot); });
   addEventListener('popstate', () => { if (!S.d && !S.err) return; const q = new URLSearchParams(location.search).get('date'); if (S.d ? (q || latest()) !== S.d.date : (q || '') !== S.err.date) return; if (hashNow() === hashFor()) return; const spot = route(); draw({ top: true, paneTop: true }); bring(spot); });
   PC.addEventListener('change', () => { if (S.view === 'today' && S.item && !PC.matches && S.page) S.view = 'read'; draw({ top: true }); });
