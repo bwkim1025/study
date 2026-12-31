@@ -607,8 +607,12 @@
           const episode = Object.assign({}, published, { audio: new URL(published.audio, appRoot).href });
           cfg = { kind, episode };
         } else if (listenBase) {
-          const response = await fetch(listenBase + '/' + kind + '/' + date + '.json', { cache: 'no-cache' });
-          if (response.ok) cfg = await response.json();
+          // 답이 없는 연결에서 '확인 중'에 멈추지 않게 8초에서 끊는다.
+          const stop = new AbortController(), limit = setTimeout(() => stop.abort(), 8000);
+          try {
+            const response = await fetch(listenBase + '/' + kind + '/' + date + '.json', { cache: 'no-cache', signal: stop.signal });
+            if (response.ok) cfg = await response.json();
+          } finally { clearTimeout(limit); }
         }
       } catch (_) { failed = true; /* The bundled legacy episode is available when the feed is offline. */ }
       if (version !== requestVersion) return;
@@ -618,7 +622,17 @@
       settled = date;
       if (cfg.episode && cfg.episode.date === date) mount(Object.assign({ kind }, cfg));
       else { emptyDate = date; announce(); }
+      again();
     }
+    /* 오늘 음원은 글보다 늦게 올라온다. 화면을 보고 있는 동안 3분마다, 그리고 앱으로 돌아올 때 스스로 다시 확인한다(묻는 것은 작은 목차 파일 하나).
+       지난 날짜는 다시 묻지 않는다. 연결 실패는 날짜와 관계없이 다시 본다. */
+    let againTimer = null, lastAsk = 0;
+    const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    const missing = () => emptyDate && emptyDate === dateFromPage() && (failed || emptyDate === kst());
+    function ask() { if (!missing() || document.hidden || navigator.onLine === false || Date.now() - lastAsk < 20000) return again(); lastAsk = Date.now(); emptyDate = null; run(); }
+    function again() { clearTimeout(againTimer); if (missing()) againTimer = setTimeout(ask, 180000); }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ask(); });
+    window.addEventListener('online', ask);
     const run = () => { clearTimeout(timer); timer = setTimeout(loadForPage, 30); };
     const observe = (el) => { if (el) new MutationObserver(run).observe(el, { childList: true, subtree: false }); };
     window.DdangListen.retry = () => { emptyDate = null; run(); };

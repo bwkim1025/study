@@ -162,3 +162,15 @@ test('그림 숫자: 원고에 적힌 자릿수와 부호(1.00, −0.00)를 지�
   assert.equal(C.num(-0, 2, true), '−0.00'); assert.equal(C.num(0, 2, true), '0.00'); assert.equal(C.num(-2.08, 2, true), '−2.08'); assert.equal(C.num(2.08, 2, true), '+2.08');
   for (const f of files.slice(-12)) for (const it of C.itemsOf(day(f).d)) for (const x of it.viz) assert.equal(typeof x.type, 'string', f);
 });
+
+test('두 물음: 새 줄이 있으면 그 글, 없던 때의 원고는 질문과 선정 근거를 그대로 쓴다', () => {
+  const mk = (kp, why) => C.model(ctx.parseMarkdown(`# 2027-01-01 (Day 1)\n\n## SPECIALTY_NEPHROLOGY\n\n### paper: 제목 (BMJ 2026-09)\n\n요약 글이다.\n\n#### 핵심 요약\n\n${kp}\n\n#### 선정 근거\n\n${why}\n\n#### 출처\n\n- 없음\n`), '').specs[0].items[0];
+  const a = mk('- **무슨 연구** 가를 나와 비교했다.\n- **왜 골랐나** 몰랐기 때문이다.\n- **결론** 한 문장: 가가 낫다.', '다른 글이다.');
+  assert.deepEqual([C.askOf(a).text, C.whyOf(a).text, a.concl], ['가를 나와 비교했다.', '몰랐기 때문이다.', '가가 낫다']);
+  const b = mk('- **질문** 가가 나은가.\n- **결론** 가가 낫다.', '환자가 많다. 신장내과 후보 중 80점으로 가장 높았다.\n\nPubMed에서 찾았다.');
+  assert.deepEqual([C.askOf(b).text, C.whyOf(b).text], ['가가 나은가.', '환자가 많다.']);
+});
+
+test('여섯 편 이하 회차의 모든 글: 무슨 글인지가 있고, 선정 근거가 있으면 왜 골랐는지도 있다', () => {
+  for (const f of files) { const its = C.itemsOf(day(f).d); if (its.length > 6) continue; for (const it of its) { assert.ok(C.askOf(it), f + ' ' + it.id); if (it.blocks.some(b => b[0] === '선정 근거')) assert.ok(C.whyOf(it), f + ' ' + it.id); } }
+});

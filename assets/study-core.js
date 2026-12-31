@@ -81,7 +81,7 @@
       for (const p of splitFences(text)) if (p.t === 'visual') { try { it.viz.push(parseVisual(p.text)); } catch (_) { /* 원고 그대로 본문에 보인다 */ } }
       if (key === 'pageKey') {
         const rest = [];
-        for (const l of text.split('\n')) { const m = l.match(/^\s*[-*]\s+\*\*(.+?)\*\*\s*(.*)$/); if (m) it.kp.push([plain(m[1]).replace(/[:：]$/, ''), m[2].replace(/^[:：]\s*/, '')]); else rest.push(l); }
+        for (const l of text.split('\n')) { const m = l.match(/^\s*[-*]\s+\*\*(.+?)\*\*\s*(.*)$/); if (m) { const q = plain(m[1]).replace(/[:：]$/, ''); it.kp.push([q, m[2].replace(/^[:：]\s*/, '').replace(q === '결론' ? /^한 문장\s*[:：]\s*/ : /^$/, '')]); } else rest.push(l); }
         text = rest.join('\n'); if (!text.trim() && it.kp.length) continue;
       }
       it.blocks.push([name, text]);
@@ -96,6 +96,21 @@
     it.vd = at(['research-design']); if (it.vd < 0) it.vd = glance;
     it.vr = at(['effect-ci', 'event-bars', 'comparison-bars', 'trial-summary']); if (it.vr < 0) it.vr = glance;
     return it;
+  }
+  /* 첫 화면의 두 물음. '무슨 연구'·'왜 골랐나' 줄이 핵심 요약에 있으면 그 글을, 없던 때의 원고는 '질문'과 '선정 근거' 첫 문단을 그대로 쓴다.
+     used는 이미 보인 핵심 요약 줄의 이름(같은 글을 아래에 두 번 쓰지 않게). */
+  const kpOf = (it, ks) => it.kp.find(x => ks.includes(x[0])) || null;
+  const ASK = ['무슨 연구', '무슨 연구인가', '무슨 정리', '무슨 글'], WHY = ['왜 골랐나', '왜 골랐는지', '고른 까닭'];
+  function askOf(it) {
+    const a = kpOf(it, ASK); if (a) return { text: a[1], used: [a[0]] };
+    const q = kpOf(it, ['질문']); if (q) return { text: q[1], used: ['질문'] };
+    for (const n of ['어떤 연구', '대상·설계', '연구 배경과 소개', '요약']) { const b = it.blocks.find(x => x[0] === n), t = b ? firstText(b[1]) : ''; if (t) return { text: t, used: [n] }; }
+    return null;
+  }
+  function whyOf(it) {
+    const a = kpOf(it, WHY); if (a) return { text: a[1], used: [a[0]] };
+    const b = it.blocks.find(x => x[0] === '선정 근거' || x[0] === '왜 이 연구'), t = b ? firstText(b[1]).split(/(?<=[가-힣]\.)\s+/).filter(x => !/후보 중|\d+점/.test(x)).join(' ') : '';
+    return t ? { text: t, used: [] } : null;
   }
   /* parseMarkdown 결과 → 하루치 화면 자료. md는 머리글(점수 매기는 기준 설명)을 꺼낼 때만 쓴다. */
   function model(data, md) {
@@ -206,6 +221,6 @@
   /* ── 읽던 자리 ── study-v3-pos(날짜→카드 id)는 예전 모양 그대로, 쪽 번호만 새 키에 따로 둔다. */
   const trim = (o, n) => { Object.keys(o).sort().reverse().slice(n).forEach(k => { delete o[k]; }); return o; };
 
-  const api = Object.freeze({ BLOCKS, PAPER, REVIEW, LAST_PAGE, VIEWS, plain, splitTitle, parseScore, rowOf, firstSentence, splitFences, stepsOf, model, quizOf, introOf, itemsOf, pick, pagesOf, parts, addDays, dayNo, weekOf, neighbours, yearOf, glue, WJ, parseHash, decimals, parseVisual, written, decimalsOf, num, ciAxis, chapterItem, chapterIndex, clock, span, trim });
+  const api = Object.freeze({ BLOCKS, PAPER, REVIEW, LAST_PAGE, VIEWS, plain, splitTitle, parseScore, rowOf, firstSentence, splitFences, stepsOf, model, quizOf, introOf, itemsOf, askOf, whyOf, pick, pagesOf, parts, addDays, dayNo, weekOf, neighbours, yearOf, glue, WJ, parseHash, decimals, parseVisual, written, decimalsOf, num, ciAxis, chapterItem, chapterIndex, clock, span, trim });
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else scope.StudyCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -14,10 +14,10 @@ window.StudyApp = (function () {
   const CYCLE = [['NEPHROLOGY', 'ENDOCRINOLOGY', 'CARDIOLOGY'], ['INFECTIOUS', 'PULMONOLOGY', 'GASTROENTEROLOGY'], ['FAMILY', 'RHEUMATOLOGY', 'PSYCHIATRY', 'GERIATRICS']];
   const RULE = [['진료 결정 변화', 25], ['근거 수준', 20], ['가이드라인 반영', 15], ['국내 적용성', 15], ['내 환자군 빈도', 15], ['출처 확정성', 10]];
   /* 저장 키: study-v3-pos(날짜→카드 id)·study-v3-briefs(날짜→Day·부제)는 예전 모양 그대로. study-v5-*만 새로 더한 것. */
-  const K = { pos: 'study-v3-pos', memo: 'study-v3-briefs', page: 'study-v5-page', ui: 'study-v5-ui', titles: 'study-v5-titles' };
+  const K = { pos: 'study-v3-pos', memo: 'study-v3-briefs', page: 'study-v5-page', ui: 'study-v5-ui', titles: 'study-v5-titles', names: 'study-v6-titles' };
   const ui = Object.assign({ dark: false, big: false }, obj(ls.get(K.ui, {})));
-  const S = { d: null, view: 'today', item: null, page: 0, busy: false, err: null, open: {}, emp: {}, filter: '', qopen: {}, sel: {}, shown: {}, recall: true, calY: 0, calM: -1, recN: 7,
-    pos: obj(ls.get(K.pos, {})), pages: obj(ls.get(K.page, {})), titles: obj(ls.get(K.titles, {})), memo: obj(ls.get(K.memo, {})), cth: {}, checking: false, install: null };
+  const S = { d: null, view: 'today', item: null, tab: null, page: 0, busy: false, err: null, open: {}, emp: {}, filter: '', qopen: {}, sel: {}, shown: {}, recall: true, calY: 0, calM: -1, recN: 7,
+    pos: obj(ls.get(K.pos, {})), pages: obj(ls.get(K.page, {})), titles: obj(ls.get(K.titles, {})), names: obj(ls.get(K.names, {})), memo: obj(ls.get(K.memo, {})), cth: {}, checking: false, install: null };
 
   /* ── 자료 ── */
   /* 날짜 글: 올해가 아닌 날에는 해를 붙인다(md = 해 없이 월·일·요일만). */
@@ -25,8 +25,10 @@ window.StudyApp = (function () {
   const today = () => kstDateStr(0), avail = () => [...CAL.available].sort(), latest = () => avail().pop() || '';
   const dayNo = ds => S.d && S.d.date === ds && S.d.day ? S.d.day : C.dayNo(ds, (CAL.files || {})[ds]);
   const sp = k => (SPECIALTIES[k] || {}).sub || k, sp1 = k => sp(k).split(' · ')[0], spEn = k => (SPECIALTIES[k] || {}).title || '';
-  const items = () => C.itemsOf(S.d), lead = () => C.pick(S.d), rowOf = C.rowOf;
-  const cur = () => items().find(x => x.id === S.item) || lead();
+  /* 여섯 편까지는 모두 같은 크기로, 단추로 골라 본다(차례는 원고 차례). 글이 더 많던 예전 회차만 한 편을 위에 두고 과목별 목록을 쓴다. */
+  const items = () => C.itemsOf(S.d), many = () => items().length > 6, lead = () => many() ? C.pick(S.d) : items()[0] || null, rowOf = C.rowOf;
+  const top = () => items().find(x => x.id === S.tab) || lead(); // 색 면에 펼쳐 보이는 글
+  const cur = () => items().find(x => x.id === S.item) || top();
   const fmt = C.num;
   /* 원래 렌더러를 그대로 쓰되, 날짜(2026-12-25)가 줄 끝에서 쪼개지지 않게만 묶는다. */
   /* 그리고 고리·코드 밖의 글에는 줄바꿈 규칙(C.glue)을 입힌다. */
@@ -142,7 +144,9 @@ window.StudyApp = (function () {
   /* ── 듣기 ── */
   const player = () => { const a = window.DdangListen && window.DdangListen.current; return a && a.control && S.d && a.control.ep.date === S.d.date ? a : null; };
   const settled = () => !!(S.d && window.DdangListen && window.DdangListen.ready === S.d.date);
-  const noAudio = () => !settled() ? '음원을 확인하고 있습니다' : window.DdangListen.failed ? '연결이 없어 음원을 확인하지 못했습니다' : '이 날 음원은 아직 없습니다';
+  const isToday = () => !!S.d && S.d.date === today();
+  const noAudio = () => !settled() ? '음원을 불러오는 중입니다' : window.DdangListen.failed ? '연결이 고르지 않아 음원을 확인하지 못했습니다' : isToday() ? '오늘 음원은 아직 올라오지 않았습니다. 올라오면 저절로 나타납니다' : '이 날은 음원이 없습니다';
+  const waiting = () => settled() && !player() && !window.DdangListen.failed && isToday();
   const playing = a => !!a && !a.audio.paused, started = a => !!a && !a.control.idle();
   const rateTxt = v => (Number.isInteger(v) ? v.toFixed(1) : String(v)) + '배';
   const chOf = id => { const a = player(); return a ? C.chapterIndex(a.chs, id) : -1; };
@@ -170,11 +174,11 @@ window.StudyApp = (function () {
       if (i === 0) {
         if (it.find) b += `<p class="rd-find">${eg(it.find)}</p>`;
         const sum = pg.bl.find(x => x[0] === '요약'); if (sum) b += `<div class="rd-lead">${md(sum[1])}</div>`;
-        if (it.kp.length) b += kpHTML(it.kp);
+        if (it.kp.length) b += kpHTML(back || many() ? it.kp : restKp(it));
         if (!pg.bl.length && !it.kp.length) b += pages.length > 2 ? '' : '<p class="note">이 항목은 원문에 제목만 실려 있습니다.</p>';
       }
       pg.bl.forEach(([nm, t]) => { if (i === 0 && nm === '요약') return; b += (nm === pg.t || nm === '핵심 요약' ? '' : `<h4>${esc(nm)}</h4>`) + blockHTML(it, nm, t); });
-      if (i === 0) b += tocHTML(pages, i, true);
+      if (i === 0) { const wy = !back && !many() && it.blocks.find(x => x[0] === '선정 근거'); if (wy) b += `<section class="rd-why" data-f="whywide"><h4>선정 근거</h4>${blockHTML(it, wy[0], wy[1])}</section>`; b += tocHTML(pages, i, true); } // 선정 근거 미리 펴기는 아주 넓은 창에서만(CSS)
     }
     const hasQ = S.d.quiz.length || S.d.recall.length, nextT = !last ? '다음 쪽' : k < all.length - 1 || !hasQ ? '다음 글' : S.d.quiz.length ? '확인 문제로' : '한 장 복습으로';
     return `<article class="rd" id="rd" data-f="reader" data-item="${esc(it.id)}">
@@ -208,13 +212,39 @@ window.StudyApp = (function () {
     ${open ? `<div class="q-b">${q.more ? `<div class="q-m">${md(q.more)}</div>` : ''}${q.opts.length ? `<div class="q-os" role="radiogroup" aria-label="${esc(q.q)} 보기" data-f="quizopt">${q.opts.map(([l, t]) => `<button type="button" role="radio" class="q-o tap${shown && q.key === l ? ' ok' : ''}${shown && sel === l && q.key && q.key !== l ? ' no' : ''}" data-act="q-sel" data-i="${i}" data-l="${l}" aria-checked="${sel === l}"><i class="num">${l}</i><span>${ml(t)}</span></button>`).join('')}</div>` : ''}
     ${q.ans ? `<button type="button" class="q-a tap" data-act="q-ans" data-i="${i}" aria-expanded="${!!shown}" data-f="quizans">${shown ? '정답과 해설 접기' : '정답과 해설 보기'}</button>${shown ? `<div class="q-x">${md(q.ans)}</div>` : ''}` : ''}</div>` : ''}</article>`;
   }
-  const many = () => items().length > 5;
   function rowHTML(it, n) {
     const open = !!S.open[S.d.date + it.id], on = PC.matches && cur() === it, c = rowOf(it, '진료 결정 변화'), f = rowOf(it, '환자군 빈도'), sum = it.blocks.find(b => b[0] === '요약');
     return `<li class="row${open ? ' open' : ''}${on ? ' on' : ''}" data-row="${esc(it.id)}"><button type="button" class="row-h tap" data-act="row" data-id="${esc(it.id)}"${PC.matches ? (on ? ' aria-current="true"' : '') : ` aria-expanded="${open}"`}><span class="row-n num">${String(n).padStart(2, '0')}</span>
       <span class="row-x"><small>${catB(it.cat)}${tags(it)}${[many() ? '' : nb(sp(it.sp)), esc(it.journal)].filter(Boolean).join('\u00A0· ')}</small><b>${nb(it.title)}</b>${c ? `<em class="num">진료 결정 변화 ${c.pt}/${c.max}${f ? ` · 내 환자군 ${f.pt}/${f.max}` : ''}</em>` : ''}</span>${ic(PC.matches ? 'r' : 'd')}</button>
       ${open && !PC.matches ? `<div class="row-b">${it.find ? `<p class="rd-find">${eg(it.find)}</p>` : ''}${it.kp.length ? kpHTML(it.kp) : sum ? `<div class="rd-lead">${md(sum[1])}</div>` : ''}
         ${it.chg ? `<p class="row-c"><b>${esc(it.chg[0])}</b><span>${eg(it.chg[1])}</span></p>` : ''}<button type="button" class="btn tap" data-act="read" data-id="${esc(it.id)}">전체 읽기${ic('r')}</button></div>` : ''}</li>`;
+  }
+  const emptyHTML = s => s.empty.length ? `<div class="emp${S.emp[s.key] ? ' open' : ''}" data-f="empty"><button type="button" class="tap" data-act="emp" data-k="${esc(s.key)}" aria-expanded="${!!S.emp[s.key]}">${esc(sp(s.key))} · 신규 사항 없는 항목 ${s.empty.length}개${ic('d')}</button>${S.emp[s.key] ? `<ul>${s.empty.map(e => `<li>${catB(e.cat)}<span>${esc(e.why || '이번 회차 신규 사항 없음')}</span></li>`).join('')}</ul>` : ''}</div>` : '';
+  /* 글 고르는 단추: 과목 이름과 실린 곳을 같은 크기로. 같은 과목이 둘이면 번호를 붙인다. */
+  /* 긴 저널 이름은 흔히 쓰는 머리글자로(Nephrol Dial Transplant → NDT, Lancet Diabetes Endocrinol → Lancet DE). 전체 이름은 제목 아래에 있다. */
+  const shortJ = j => { j = j.replace(/\s*20\d\d(?:[-.]\d\d?)?$/, ''); if (j.length <= 14) return j; const w = j.split(/\s+/), head = /^(Lancet|JAMA|NEJM|BMJ|Nature|Nat)$/.test(w[0]) ? w.shift() + ' ' : ''; return w.length > 1 || head ? head + (w.length === 1 ? w[0].slice(0, 5) : w.map(x => x[0].toUpperCase()).join('')) : j; };
+  const kindOf = it => it.journal ? shortJ(it.journal) : it.blocks.some(b => b[0] === '진단' || b[0] === '치료') ? '질환 정리' : (CAT_ABBR[it.cat] || '글');
+  function tabName(it) { const same = items().filter(x => x.sp === it.sp); return sp1(it.sp) + (same.length > 1 ? ' ' + (same.indexOf(it) + 1) : ''); }
+  function tabsHTML() {
+    const all = items(), at = top(); if (many() || all.length < 2) return '';
+    return `<div class="ptabs n${all.length}" role="group" aria-label="오늘의 글 고르기" data-f="papertabs">${all.map(it => `<button type="button" class="pt tap" data-act="tab" data-id="${esc(it.id)}" aria-pressed="${it === at}"><b>${esc(tabName(it))}</b><small>${esc(kindOf(it))}</small></button>`).join('')}</div>`;
+  }
+  /* 두 물음: 무슨 연구인지, 왜 골랐는지. 원고 글 그대로. */
+  function qaHTML(it) {
+    const a = C.askOf(it), w = C.whyOf(it), rv = !it.blocks.some(b => /연구 방법|대상·설계|어떤 연구/.test(b[0]));
+    return a || w ? `<dl class="h-qa" data-f="heroqa">${a ? `<div><dt>${rv ? '무엇을 정리했나' : '무슨 연구인가'}</dt><dd>${ml(a.text)}</dd></div>` : ''}${w ? `<div><dt>왜 골랐나</dt><dd>${ml(w.text)}</dd></div>` : ''}</dl>` : '';
+  }
+  const restKp = it => { const u = [C.askOf(it), C.whyOf(it)].flatMap(x => x ? x.used : []); return it.kp.filter(x => !u.includes(x[0])); };
+  /* 좁은 화면: 색 면 아래에 핵심 요약과 다음 글. 넓은 화면에서는 오른쪽 읽기 창이 같은 요약을 보인다. */
+  function sumHTML(it) {
+    if (PC.matches || many()) return ''; const all = items(), k = all.indexOf(it), nx = all[(k + 1) % all.length], kp = restKp(it), said = (C.askOf(it) || { used: [] }).used.includes('요약'), sum = said ? null : it.blocks.find(b => b[0] === '요약');
+    const body = (it.find ? `<p class="rd-find">${eg(it.find)}</p>` : '') + (kp.length ? kpHTML(kp) : sum ? `<div class="rd-lead">${md(sum[1])}</div>` : '');
+    return (body ? `<section class="card sec solo psum" data-f="papersum"><div class="sec-h"><h2>핵심 요약</h2><small>${esc(tabName(it))}</small><button type="button" class="more tap" data-act="read" data-id="${esc(it.id)}">전체 읽기</button></div>${body}</section>` : '')
+      + (all.length > 1 ? `<button type="button" class="resume nxp tap" data-act="tab" data-top="1" data-id="${esc(nx.id)}" data-f="nextpaper"><b>${esc(tabName(nx))}</b><span>${esc(nx.title)}</span>${ic('r')}</button>` : '');
+  }
+  function heroPlay(it) {
+    const a = player(), k = chOf(it.id), c = a && a.chs[k];
+    return `<button type="button" class="btn g tap${c || (a && a.control.legacy) ? '' : ' off'}" id="heroPlay" data-act="play-item" data-id="${esc(it.id)}" data-f="heroplay">${ic('play')}${c ? '듣기 <span class="num">' + C.span(chLen(a, k)) + '</span>' : waiting() ? '음원 대기 중' : '듣기'}</button>`;
   }
   function listHTML(d, pk) {
     const m = many(), specs = d.specs.filter(s => !S.filter || s.key === S.filter); let n = 0, h = '';
@@ -223,7 +253,7 @@ window.StudyApp = (function () {
       const its = s.items.filter(x => x !== pk || m);
       if (m) h += `<div class="sph" data-f="sphead" data-sp="${esc(s.key)}"><span class="num">${String(d.specs.indexOf(s) + 1).padStart(2, '0')}</span><b>${esc(sp(s.key))}</b><small>${esc(spEn(s.key))} · ${s.items.length}개 학습 항목</small></div>`;
       if (its.length) h += `<ol class="rows">${its.map(it => rowHTML(it, ++n)).join('')}</ol>`;
-      if (s.empty.length) h += `<div class="emp${S.emp[s.key] ? ' open' : ''}" data-f="empty"><button type="button" class="tap" data-act="emp" data-k="${esc(s.key)}" aria-expanded="${!!S.emp[s.key]}">${esc(sp(s.key))} · 신규 사항 없는 항목 ${s.empty.length}개${ic('d')}</button>${S.emp[s.key] ? `<ul>${s.empty.map(e => `<li>${catB(e.cat)}<span>${esc(e.why || '이번 회차 신규 사항 없음')}</span></li>`).join('')}</ul>` : ''}</div>`;
+      h += emptyHTML(s);
     });
     return h;
   }
@@ -242,21 +272,21 @@ window.StudyApp = (function () {
 
   /* ── 화면: 오늘 ── */
   function todayHTML() {
-    const d = S.d, all = items(), pk = lead(); if (!pk) return bandState('이 회차에는 글이 없습니다', esc(koDate(d.date)) + ' · Day ' + dayNo(d.date), '') + (d.specs.some(s => s.empty.length) ? `<section class="rest" data-f="rest">${listHTML(d, null)}</section>` : '') + (d.quiz.length || d.recall.length ? '<div class="grid"><a class="btn tap" href="#self-check">복습 보기</a></div>' : '') + footHTML();
+    const d = S.d, all = items(), pk = top(); if (!pk) return bandState('이 회차에는 글이 없습니다', esc(koDate(d.date)) + ' · Day ' + dayNo(d.date), '') + (d.specs.some(s => s.empty.length) ? `<section class="rest" data-f="rest">${listHTML(d, null)}</section>` : '') + (d.quiz.length || d.recall.length ? '<div class="grid"><a class="btn tap" href="#self-check">복습 보기</a></div>' : '') + footHTML();
     const c = rowOf(pk, '진료 결정 변화'), f = rowOf(pk, '환자군 빈도'), t = pk.score && pk.score.total, len = pk.concl.length, done = d.quiz.filter((q, i) => S.shown[d.date + ':' + i]).length;
     const st = (n, r) => r ? `<div class="h-st"><span>${n}</span><b class="num">${r.pt}<small>/${r.max}</small></b><i><u style="width:${r.pt / r.max * 100}%"></u></i></div>` : '', stats = [st('진료 결정 변화', c), st('내 환자군 빈도', f), st('합계', t)].filter(Boolean);
     const fig = heroFig(pk), cards = [d.case && 'case', d.quiz.length && 'quiz', d.recall.length && 'recall'].filter(Boolean).length;
-    const left = `<section class="hero" data-f="hero">${hbar()}${weekHTML()}
-      <div class="h-in${fig ? '' : ' nofig'}"><div class="h-txt"><p class="h-eye" data-f="dayhead"><b>${esc(koDate(d.date))} · Day ${dayNo(d.date)}</b><span>오늘의 한 편 · ${esc(sp(pk.sp))}</span></p>
+    const left = `<section class="hero" data-f="hero">${hbar()}${weekHTML()}${tabsHTML()}
+      <div class="h-in${fig ? '' : ' nofig'}"><div class="h-txt"><p class="h-eye" data-f="dayhead"><b>${esc(koDate(d.date))} · Day ${dayNo(d.date)}</b><span>${many() ? '오늘의 한 편 · ' : ''}${esc(sp(pk.sp))}${!many() && all.length > 1 ? ` · <span class="num">${all.indexOf(pk) + 1}/${all.length}</span>` : ''}</span></p>
         <h1 class="h-big${len > 110 ? ' xs' : len > 75 ? ' s' : len > 45 ? ' m' : ''}" data-f="concl">${eg(pk.concl)}</h1>
         ${pk.concl === pk.title && !pk.journal ? '' : `<p class="h-ttl">${pk.concl === pk.title ? '' : nb(pk.title) + (pk.journal ? '\u00A0· ' : '')}${pk.journal ? `<span>${esc(pk.journal)}</span>` : ''}</p>`}
-        ${pk.chg ? `<div class="h-chg" data-f="change"><b>${esc(pk.chg[0])}</b><p>${eg(pk.chg[1])}</p></div>` : ''}
-        <div class="h-btn"><button type="button" class="btn w tap" data-act="read" data-id="${esc(pk.id)}" data-f="readbtn">전체 읽기${ic('r')}</button><button type="button" class="btn g tap" data-act="play-item" data-id="${esc(pk.id)}">${ic('play')}듣기</button></div></div>
+        ${many() ? '' : qaHTML(pk)}${pk.chg && (many() || pk.chg[0] !== '고른 까닭') ? `<div class="h-chg" data-f="change"><b>${esc(pk.chg[0])}</b><p>${eg(pk.chg[1])}</p></div>` : ''}
+        <div class="h-btn"><button type="button" class="btn w tap" data-act="read" data-id="${esc(pk.id)}" data-f="readbtn">전체 읽기${ic('r')}</button>${heroPlay(pk)}</div></div>
         ${fig}</div>
       ${stats.length ? `<div class="h-stats n${stats.length}" data-f="herostats">${stats.join('')}</div>` : '<div class="h-end"></div>'}
-    </section>${resumeRow()}
+    </section>${sumHTML(pk)}${resumeRow()}
     ${d.points.length ? `<section class="card sec solo" data-f="points"><div class="sec-h"><h2>이번 회차 핵심 포인트</h2></div><ul class="pts">${d.points.map(x => `<li>${ml(x)}</li>`).join('')}</ul></section>` : ''}
-    ${all.length > 1 || d.specs.some(s => s.empty.length) ? `<section class="rest" data-f="rest"><div class="rest-h"><h2>${many() ? '오늘의 글' : all.length > 1 ? '나머지 ' + (all.length - 1) + '편' : '그 밖에'}</h2><small>${PC.matches ? '누르면 오른쪽에서 읽습니다' : '제목을 누르면 요약이 펼쳐집니다'}</small></div>${listHTML(d, pk)}</section>` : ''}
+    ${many() ? `<section class="rest" data-f="rest"><div class="rest-h"><h2>오늘의 글</h2><small>${PC.matches ? '누르면 오른쪽에서 읽습니다' : '제목을 누르면 요약이 펼쳐집니다'}</small></div>${listHTML(d, pk)}</section>` : d.specs.some(s => s.empty.length) ? `<section class="rest" data-f="rest">${d.specs.map(emptyHTML).join('')}</section>` : ''}
     <div class="grid n${cards}">
     ${d.quiz.length ? `<section class="card sec" data-f="quizcard"><div class="sec-h"><h2>확인 문제</h2><small class="num">${d.quiz.length}문제 중 ${done}개 확인</small><a class="more" href="#self-check">모두 풀기</a></div><div class="qs">${d.quiz.map((q, i) => qHTML(d, i)).join('')}</div></section>` : ''}
     ${d.recall.length ? `<section class="card sec" data-f="recallcard"><div class="sec-h"><h2>한 장 복습</h2><small class="num">${d.recall.length}줄</small><a class="more" href="#recall-card">모두 보기</a></div><ul class="rc">${d.recall.slice(0, 3).map(x => `<li>${ml(x)}</li>`).join('')}</ul></section>` : ''}
@@ -304,14 +334,16 @@ window.StudyApp = (function () {
   }
   /* 넓은 화면의 듣기: 오른쪽 칸 아래가 비지 않게, 지금 듣는 장의 글(듣기 전에는 오늘의 한 편)을 원고 그대로 보인다. 좁은 화면에서는 그리지 않는다(CSS). */
   function nowCard(a) {
-    const on = started(a) && !a.control.legacy, c = on ? a.chs[a.control.chapter()] : null, it = c ? items().find(x => x.id === C.chapterItem(c.id)) : lead();
+    const on = started(a) && !a.control.legacy, c = on ? a.chs[a.control.chapter()] : null, it = c ? items().find(x => x.id === C.chapterItem(c.id)) : cur();
     if (c && !it) return S.d.recall.length ? `<div class="card sec now" data-f="nowread"><div class="sec-h"><h2>한 장 복습</h2><small class="num">${S.d.recall.length}줄</small><a class="more" href="#recall-card">복습 화면</a></div><ul class="rc">${S.d.recall.map(x => `<li>${ml(x)}</li>`).join('')}</ul></div>` : '';
     if (!it) return ''; const sum = it.blocks.find(b => b[0] === '요약'), figs = [...new Set([it.vd, it.vr])].filter(k => k >= 0).map(k => vizHTML(JSON.stringify(it.viz[k]))).join('');
-    return `<div class="card sec now" data-f="nowread"><div class="sec-h"><h2>${on ? '지금 듣는 글' : '오늘의 한 편'}</h2><small>${nb(sp(it.sp))}${it.journal ? '\u00A0· ' + esc(it.journal) : ''}</small><button type="button" class="more tap" data-act="read" data-id="${esc(it.id)}">화면에서 읽기</button></div>
+    return `<div class="card sec now" data-f="nowread"><div class="sec-h"><h2>${on ? '지금 듣는 글' : many() ? '오늘의 한 편' : '고른 글'}</h2><small>${nb(sp(it.sp))}${it.journal ? '\u00A0· ' + esc(it.journal) : ''}</small><button type="button" class="more tap" data-act="read" data-id="${esc(it.id)}">화면에서 읽기</button></div>
       <h3>${nb(it.title)}</h3>${it.find ? `<p class="rd-find">${eg(it.find)}</p>` : ''}${it.kp.length ? kpHTML(it.kp) : sum ? `<div class="rd-lead">${md(sum[1])}</div>` : ''}${it.chg ? `<p class="row-c"><b>${esc(it.chg[0])}</b><span>${eg(it.chg[1])}</span></p>` : ''}${figs}${it.score ? scoreHTML(it.score, true) : ''}</div>`;
   }
   /* ── 화면: 지난 공부 ── */
-  const titleOf = ds => S.d && S.d.date === ds && lead() ? lead().title : S.titles[ds] || '';
+  /* 그날 글 제목을 모두 같은 크기로. 예전에 기억해 둔 제목 하나(study-v5-titles)는 새로 읽기 전까지 그대로 쓴다. */
+  const namesFrom = d => { const its = C.itemsOf(d); return its.slice(0, 4).map(it => [it.sp, it.title]).concat(its.length > 4 ? [['', '그 밖에 ' + (its.length - 4) + '편']] : []); };
+  const namesOf = ds => S.d && S.d.date === ds && items().length ? namesFrom(S.d) : Array.isArray(S.names[ds]) ? S.names[ds] : S.titles[ds] ? [['', S.titles[ds]]] : [];
   function daysHTML() {
     const t = today(), sel = CAL.selectedDate, y = S.calY, m = S.calM, fd = new Date(Date.UTC(y, m, 1)).getUTCDay(), dim = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); let cells = '', marked = 0;
     for (let i = 0; i < fd; i++) cells += '<span></span>';
@@ -325,7 +357,7 @@ window.StudyApp = (function () {
       ${S.d ? `<div class="cal-pv" data-f="calpreview"><p class="h-eye"><b>${esc(koDate(S.d.date))} · Day ${dn}</b><span>보고 있는 날</span></p><ol>${its.slice(0, 4).map(it => `<li><small>${nb(sp(it.sp))}</small><b>${nb(it.title)}</b></li>`).join('')}</ol>${its.length > 4 ? `<p class="pv-m num">그 밖에 ${its.length - 4}편</p>` : ''}<button type="button" class="btn g s tap" data-act="today">이 날 공부 열기${ic('r')}</button></div>` : ''}</div></section>
     ${S.err ? missHTML() : ''}
     <div class="cyc" data-f="cycle">${CYCLE.map((c, i) => `<div class="cy${dn === i + 1 ? ' on' : ''}"><b>Day ${i + 1}</b><span>${c.map(k => esc(sp1(k))).join('\u00A0· ')}</span></div>`).join('')}</div>
-    <section class="rest" data-f="recent"><div class="rest-h"><h2>최근 공부</h2><small class="num">모두 ${av.length}일치</small></div><ol class="rows">${rec.map(ds => { const n = dayNo(ds), ti = titleOf(ds), names = (CYCLE[n - 1] || []).map(k => sp1(k)).join(' · '); return `<li class="row${ds === sel ? ' on' : ''}"><button type="button" class="row-h tap" data-act="go" data-d="${ds}"${ds === sel ? ' aria-current="date"' : ''}><span class="row-n num">D${n}</span><span class="row-x"><small>${esc(koDate(ds))}${ti ? '\u00A0· ' + nb(names) : ''}</small><b>${nb(ti || names)}</b></span>${ic('r')}</button></li>`; }).join('')}</ol>
+    <section class="rest" data-f="recent"><div class="rest-h"><h2>최근 공부</h2><small class="num">모두 ${av.length}일치</small></div><ol class="rows">${rec.map(ds => { const n = dayNo(ds), ts = namesOf(ds), names = (CYCLE[n - 1] || []).map(k => sp1(k)).join(' · '); return `<li class="row${ds === sel ? ' on' : ''}"><button type="button" class="row-h tap" data-act="go" data-d="${ds}"${ds === sel ? ' aria-current="date"' : ''}><span class="row-n num">D${n}</span><span class="row-x"><small>${esc(koDate(ds))}</small>${ts.length ? `<span class="row-ts">${ts.map(([k, t]) => `<span>${k ? `<i>${esc(sp1(k))}</i>` : ''}<b>${esc(t)}</b></span>`).join('')}</span>` : `<b>${nb(names)}</b>`}</span>${ic('r')}</button></li>`; }).join('')}</ol>
       ${av.length > S.recN ? `<div class="morebar"><button type="button" class="btn o s tap" data-act="rec-more">더 보기</button></div>` : ''}</section>`;
   }
   /* ── 화면: 더보기 ── */
@@ -426,8 +458,8 @@ window.StudyApp = (function () {
   /* 주소의 #을 화면 상태로. 모르는 이름이면 오늘 화면. */
   function route() {
     const r = C.parseHash(hashNow()); S.view = r.view; S.quizTo = r.to || ''; let spot = '';
-    if (r.item) { const it = items().find(x => x.id === r.item); if (it) { S.item = it.id; S.page = pageOf(it.id); } else S.view = 'today'; }
-    else if (r.spec) { const s = S.d && S.d.specs.find(x => x.key === r.spec); if (s) { if (many()) spot = `[data-sp="${CSS.escape(s.key)}"]`; if (s.items[0]) { if (!many() || PC.matches) S.item = s.items[0].id; S.page = 0; if (!many() && !PC.matches) S.view = 'read'; } } }
+    if (r.item) { const it = items().find(x => x.id === r.item); if (it) { S.item = S.tab = it.id; S.page = pageOf(it.id); } else S.view = 'today'; }
+    else if (r.spec) { const s = S.d && S.d.specs.find(x => x.key === r.spec); if (s) { if (many()) spot = `[data-sp="${CSS.escape(s.key)}"]`; if (s.items[0]) { if (!many() || PC.matches) S.item = S.tab = s.items[0].id; S.page = 0; if (!many() && !PC.matches) S.view = 'read'; } } }
     else if (r.view === 'today' && !PC.matches) S.item = null;
     if (r.to === 'recall') { S.recall = true; spot = '#recallBox'; }
     return spot;
@@ -441,7 +473,7 @@ window.StudyApp = (function () {
     landing = 'today'; loadAndRender(ds, { history: true });
   }
   function openItem(id, page) {
-    const from = shownView(), was = S.view; S.item = id; S.page = page == null ? pageOf(id) : page; S.view = PC.matches ? 'today' : 'read'; remember();
+    const from = shownView(), was = S.view; S.item = S.tab = id; S.page = page == null ? pageOf(id) : page; S.view = PC.matches ? 'today' : 'read'; remember();
     syncHash(was !== S.view); draw(PC.matches && from === 'today' ? { keep: true, paneTop: true } : { top: true, paneTop: true, focus: PC.matches ? '' : '#rd-t' });
   }
   function setPage(p) { if (!S.item) S.item = cur().id; S.page = p; remember(); syncHash(false); draw({ keep: PC.matches, top: !PC.matches, paneTop: true }); }
@@ -452,12 +484,12 @@ window.StudyApp = (function () {
     if (dir < 0 && k > 0) return openItem(all[k - 1].id, C.pagesOf(all[k - 1]).length - 1);
     if (dir > 0 && (S.d.quiz.length || S.d.recall.length)) { const id = S.d.quiz.length ? 'self-check' : 'recall-card'; S.pos[S.d.date] = id; ls.set(K.pos, C.trim(S.pos, 30)); nav('quiz', { to: S.d.quiz.length ? '' : 'recall' }); }
   }
-  /* 지난 공부 목록의 제목: 최근 7일치 원고에서 '오늘의 한 편' 제목을 한 번만 읽어 기억한다(읽은 원고는 오프라인에서도 열린다). */
+  /* 지난 공부 목록의 제목: 최근 7일치 원고에서 그날 글 제목을 한 번만 읽어 기억한다(읽은 원고는 오프라인에서도 열린다). */
   let titling = false;
   async function fetchTitles() {
-    if (titling || navigator.onLine === false) return; const need = avail().reverse().slice(0, 7).filter(ds => !titleOf(ds)); if (!need.length) return; titling = true;
-    for (const ds of need) { try { const t = await fetchMd(ds); if (t) { const pk = C.pick(C.model(StudyApp.parse(t), '')); if (pk) S.titles[ds] = pk.title; } } catch (e) { /* 제목이 없으면 과목 이름으로 보인다 */ } }
-    ls.set(K.titles, C.trim(S.titles, 60)); titling = 'done'; if (S.view === 'days') draw({ keep: true });
+    if (titling || navigator.onLine === false) return; const need = avail().reverse().slice(0, 7)  .filter(ds => !(S.d && S.d.date === ds) && !Array.isArray(S.names[ds])); if (!need.length) return; titling = true;
+    for (const ds of need) { try { const t = await fetchMd(ds); if (t) { const ns = namesFrom(C.model(StudyApp.parse(t), '')); if (ns.length) S.names[ds] = ns; } } catch (e) { /* 제목이 없으면 과목 이름으로 보인다 */ } }
+    ls.set(K.names, C.trim(S.names, 60)); titling = 'done'; if (S.view === 'days') draw({ keep: true });
   }
 
   /* ── 듣기 화면 갱신(재생 중에는 글자와 막대만 바꾼다) ── */
@@ -470,7 +502,7 @@ window.StudyApp = (function () {
   }
   function repaintListen() {
     if (!S.d || S.busy) return; if (seeking) return; if (S.view === 'listen') return draw({ keep: true });
-    const b = $('#lband'); if (b) b.outerHTML = listenBand(); const il = $('#itemListen'); if (il && cur()) il.innerHTML = itemListen(cur()); paintChrome();
+    const b = $('#lband'); if (b) b.outerHTML = listenBand(); const il = $('#itemListen'); if (il && cur()) il.innerHTML = itemListen(cur()); const hp = $('#heroPlay'), hi = hp && items().find(x => x.id === hp.dataset.id); if (hi) hp.outerHTML = heroPlay(hi); paintChrome();
   }
   document.addEventListener('ddang-listen-change', () => {
     const a = window.DdangListen && window.DdangListen.current; lastCh = -2; miniOff = false;
@@ -490,15 +522,16 @@ window.StudyApp = (function () {
     nav: a => nav(a.dataset.v), today: () => nav('today'), back: () => nav('today'),
     home: () => { // 예전의 './'로 새로 열기와 같다: 날짜 없는 주소, 최신 회차
       if (new URLSearchParams(location.search).get('date')) { try { history.pushState({}, '', location.pathname); routeDate = null; } catch (e) { /* 주소를 못 바꾸는 틀 */ } }
-      if (!S.d || S.d.date !== latest()) { landing = 'today'; loadAndRender(null); } else { S.item = null; S.page = 0; nav('today'); } },
+      if (!S.d || S.d.date !== latest()) { landing = 'today'; loadAndRender(null); } else { S.item = S.tab = null; S.page = 0; nav('today'); } },
     latest: () => { const ds = latest(); if (!ds) { landing = 'today'; loadAndRender(null, { history: true }); } else go(ds); },
     go: a => go(a.dataset.d), retry: () => { const e = S.err || {}; loadAndRender(e.date, e.options); },
     cal: a => { S.calM += +a.dataset.d; if (S.calM < 0) { S.calM = 11; S.calY--; } if (S.calM > 11) { S.calM = 0; S.calY++; } draw({ keep: true }); }, 'rec-more': () => { S.recN += 20; draw({ keep: true }); },
+    tab: a => { if (PC.matches) return openItem(a.dataset.id); S.tab = a.dataset.id; draw(a.dataset.top ? { top: true, focus: '.ptabs [aria-pressed="true"]' } : { keep: true }); },
     row: a => { if (PC.matches) openItem(a.dataset.id); else flip(S.open, S.d.date + a.dataset.id); }, read: a => { openItem(a.dataset.id); if (PC.matches) $('#pane').focus({ preventScroll: true }); },
     page: a => setPage(+a.dataset.p), 'page-step': a => step(+a.dataset.d), filter: a => { S.filter = a.dataset.k; draw({ keep: true }); }, emp: a => flip(S.emp, a.dataset.k),
     'q-open': a => flip(S.qopen, S.d.date + ':' + a.dataset.i), 'q-sel': a => { const id = S.d.date + ':' + a.dataset.i; S.sel[id] = S.sel[id] === a.dataset.l ? null : a.dataset.l; draw({ keep: true }); }, 'q-ans': a => { const d = S.d, cnt = () => d.quiz.filter((q, i) => S.shown[d.date + ':' + i]).length, was = cnt(); S.shown[d.date + ':' + a.dataset.i] = !S.shown[d.date + ':' + a.dataset.i]; if (d.quiz.length && was < d.quiz.length && cnt() === d.quiz.length) S.fxQuiz = { date: d.date, at: performance.now() }; draw({ keep: true }); }, recall: () => { S.recall = !S.recall; draw({ keep: true }); },
     dark: () => { ui.dark = !ui.dark; ls.set(K.ui, ui); theme(); draw({ keep: true }); }, big: () => { ui.big = !ui.big; ls.set(K.ui, ui); theme(); draw({ keep: true }); },
-    'pos-clear': () => { S.pos = {}; S.pages = {}; ls.set(K.pos, S.pos); ls.set(K.page, S.pages); S.item = null; S.page = 0; draw({ keep: true }); toast('읽던 자리를 지웠습니다'); },
+    'pos-clear': () => { S.pos = {}; S.pages = {}; ls.set(K.pos, S.pos); ls.set(K.page, S.pages); S.item = S.tab = null; S.page = 0; draw({ keep: true }); toast('읽던 자리를 지웠습니다'); },
     install: () => { if (S.install) { const p = S.install; S.install = null; p.prompt(); } else toast(matchMedia('(display-mode: standalone)').matches ? '이미 앱으로 열려 있습니다' : '브라우저 메뉴의 ‘홈 화면에 추가’로 설치합니다'); },
     refresh: async () => { S.checking = true; draw({ keep: true }); const had = latest(); await StudyApp.recheck().catch(() => {}); S.checking = false; const l = latest();
       if (l && (l !== had || !S.d)) { landing = 'today'; loadAndRender(l, { history: true }); } else { draw({ keep: true }); toast(navigator.onLine === false ? '연결이 없어 확인하지 못했습니다' : l ? koDate(l) + ' 글이 최신입니다' : '날짜 목록을 받지 못했습니다'); } },
@@ -522,7 +555,7 @@ window.StudyApp = (function () {
   });
   document.addEventListener('keydown', e => {
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !S.d || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return; const t = e.target;
-    if (t && t.closest && t.closest('input,textarea,select,[contenteditable],.md-table-wrap,.rd-tabs,.week,.cal-g,.chips,.q-os')) return;
+    if (t && t.closest && t.closest('input,textarea,select,[contenteditable],.md-table-wrap,.rd-tabs,.ptabs,.week,.cal-g,.chips,.q-os')) return;
     if (shownView() === 'read' || (shownView() === 'today' && PC.matches)) { if (!cur()) return; e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1); }
     else if (e.key === 'ArrowLeft' && S.view === 'quiz' && items().length) { e.preventDefault(); const it = items().pop(); openItem(it.id, C.pagesOf(it).length - 1); }
   });
@@ -545,11 +578,11 @@ window.StudyApp = (function () {
     parse: null, core: C,
     loading() { S.busy = true; S.err = null; clearTimeout(slow); slow = setTimeout(() => { if (S.busy) { S.d = null; draw({ top: true }); } }, S.d ? 350 : 0); },
     render(data, text) {
-      clearTimeout(slow); const d = C.model(data, text); S.busy = false; S.err = null; S.d = d; S.item = null; S.page = 0; S.filter = ''; S.emp = {}; calTo(d.date);
+      clearTimeout(slow); const d = C.model(data, text); S.busy = false; S.err = null; S.d = d; S.item = S.tab = null; S.page = 0; S.filter = ''; S.emp = {}; calTo(d.date);
       S.memo[d.date] = { day: data.day || '', sub: (/Day\s*\d+\s*[:：]\s*(.+)$/i.exec(d.title) || [0, d.title])[1].trim() }; ls.set(K.memo, C.trim(S.memo, 60));
-      const pk = lead(); if (pk) { S.titles[d.date] = pk.title; ls.set(K.titles, C.trim(S.titles, 60)); }
+      if (items().length) { S.names[d.date] = namesFrom(d); ls.set(K.names, C.trim(S.names, 60)); }
       let spot = ''; if (landing) { S.view = landing; S.quizTo = ''; landing = null; } else spot = route();
-      if (PC.matches && !S.item) { const id = S.pos[d.date]; if (items().some(x => x.id === id)) { S.item = id; S.page = pageOf(id); } }
+      if (PC.matches && !S.item) { const id = S.pos[d.date]; if (items().some(x => x.id === id)) { S.item = S.tab = id; S.page = pageOf(id); } }
       if (S.item && S.view !== 'quiz') remember();
       draw({ top: true, paneTop: true }); bring(spot);
     },
