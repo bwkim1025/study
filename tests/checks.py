@@ -201,6 +201,7 @@ def check_briefings() -> None:
 # SNAP(세파졸린)을 병우님 2026-12-03 08:56 직접 제외해 20편이고,
 # 회의실 2026-11-28 오류 수정 통과로 넣었다. 한 회차 최대 2편(서로 다른 과목).
 ONE_ITEM_FROM = date(2026, 11, 25)
+WHY_FROM = date(2027, 1, 3)  # EDITORIAL-PRINCIPLES.md §6.1: 첫 두 줄(무슨 연구·왜 골랐나)
 REWRITE_FROM = date(2026, 11, 26)
 REWRITE_UNTIL = date(2026, 12, 16)
 REWRITE_DAY23_MAX = 2
@@ -355,6 +356,21 @@ def item_structure_problems(spec: str, raw: str) -> tuple[str | None, str, list[
     return kind, headline, problems
 
 
+def why_problems(spec: str, raw: str) -> list[str]:
+    """§6.1: 핵심 요약의 첫 두 줄이 무슨 연구·왜 골랐나이고, 결론에 말머리가 없다."""
+    m = re.search(r"^#### 핵심 요약\s*\n(.*?)(?=^#### |\Z)", raw, re.S | re.M)
+    if not m:
+        return [f"{spec}: '#### 핵심 요약' 없음"]
+    rows = re.findall(r"^- \*\*(.+?)\*\*\s*(.*)$", m.group(1), re.M)
+    out = []
+    if [k for k, _ in rows[:2]] != ["무슨 연구", "왜 골랐나"]:
+        out.append(f"{spec}: 핵심 요약의 첫 두 줄이 '무슨 연구'·'왜 골랐나'가 아님")
+    out += [f"{spec}: '{k}' 줄이 {len(v)}자(60~300자)" for k, v in rows[:2] if not 60 <= len(v) <= 300]
+    if any(k == "결론" and re.match(r"한 문장\s*[:：]", v) for k, v in rows):
+        out.append(f"{spec}: 결론이 '한 문장:'으로 시작함")
+    return out
+
+
 def one_item_problems(text: str, day: int, on: date | None = None) -> list[str]:
     """새 형식 회차의 구조 문제 목록. 비어 있으면 통과.
 
@@ -392,6 +408,8 @@ def one_item_problems(text: str, day: int, on: date | None = None) -> list[str]:
         for index, raw in enumerate(items):
             kind, headline, item_problems = item_structure_problems(spec, raw)
             problems.extend(item_problems)
+            if on and on >= WHY_FROM:
+                problems.extend(why_problems(spec, raw))
             if index == 0 and is_rewrite_headline(headline):
                 problems.append(f"{spec}: 첫 항목은 신규 칸이라 '(다시 정리)'로 끝나면 안 됨")
             if index == 1:
