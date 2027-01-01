@@ -18,8 +18,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/WantedSansVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/content-visuals.css?v=18">
-<link rel="stylesheet" href="assets/podcast-listen.css?v=26">
-<link rel="stylesheet" href="assets/study-app.css?v=6">
+<link rel="stylesheet" href="assets/podcast-listen.css?v=27">
+<link rel="stylesheet" href="assets/study-app.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 바로가기</a>
@@ -28,7 +28,6 @@
     <nav class="rail" id="rail" aria-label="화면 이동"></nav>
     <main class="main" id="main" tabindex="-1" aria-busy="true"><section class="band state"><div class="b-in st"><p class="lp-now" role="status">공부를 불러오고 있습니다</p></div></section></main>
   </div>
-  <div class="mini" id="mini" hidden></div>
   <nav class="tabbar" id="tabbar" aria-label="화면 이동"></nav>
   <div class="toast" id="toast" role="status"></div>
 </div>
@@ -40,13 +39,14 @@
     <p><button class="cal-btn" id="cal-prev" type="button" aria-label="이전 달">‹</button> <span id="cal-title"></span> <button class="cal-btn" id="cal-next" type="button" aria-label="다음 달">›</button> <span id="cal-count"></span></p>
     <div class="cal-grid" id="cal-grid" aria-label="브리핑 날짜 선택"></div></details>
   <div id="content" aria-busy="true"></div>
+  <div id="listen-slot"></div>
   <p id="footer"></p>
 </div>
 
 <script src="assets/content-visuals.js?v=18"></script>
-<script src="assets/podcast-listen.js?v=28"></script>
+<script src="assets/podcast-listen.js?v=29"></script>
 <script src="assets/study-core.js?v=6"></script>
-<script src="assets/study-app.js?v=6"></script>
+<script src="assets/study-app.js?v=7"></script>
 <script>
 /* ============================================================
  * Study PWA — 동적 마크다운 렌더 + GitHub 캘린더 + SW 등록

@@ -3,7 +3,7 @@
 // globally: a sibling GitHub Pages app must keep its own offline content.
 const BASE = new URL('./', self.location.href).pathname;
 const CACHE_PREFIX = `study:${encodeURIComponent(BASE)}:`;
-const CACHE_VERSION = `${CACHE_PREFIX}v46-equal-papers`;
+const CACHE_VERSION = `${CACHE_PREFIX}v47-listen-bar`;
 // v43: 화면 파일 세 개(?v=3) — 간격 자(--gap·--edge·--pad)로 칸 사이·가장자리 여백 정리. 원고 파서와 저장 방식은 그대로.
 // v44: 화면 파일 세 개(?v=4) — 안쪽 스크롤 막대가 칸 사이 여백을 먹지 않게 정리.
 // v46: 화면 파일 세 개(?v=6) — 여섯 편까지는 단추로 골라 모두 같은 크기로, 오늘 음원은 올라오면 저절로 나타난다.
@@ -20,9 +20,9 @@ const RAW_BRIEFINGS = '/bwkim1025/study/main/briefings/';
 const APP_SHELL = [BASE, BASE + 'index.html'];
 const VISUAL_ASSETS = ['assets/content-visuals.js', 'assets/content-visuals.css']
   .map((path) => BASE + path + '?v=18');
-const SCREEN_ASSETS = ['assets/study-app.css?v=6', 'assets/study-core.js?v=6', 'assets/study-app.js?v=6']
+const SCREEN_ASSETS = ['assets/study-app.css?v=7', 'assets/study-core.js?v=6', 'assets/study-app.js?v=7']
   .map((path) => BASE + path);
-const LISTEN_ASSETS = ['assets/podcast-listen.js?v=28', 'assets/podcast-listen.css?v=26', 'assets/podcast-listen.json']
+const LISTEN_ASSETS = ['assets/podcast-listen.js?v=29', 'assets/podcast-listen.css?v=27', 'assets/podcast-listen.json']
   .map((path) => BASE + path);
 const FONT_ASSETS = [
   'assets/fonts/WantedSansVariable.woff2',

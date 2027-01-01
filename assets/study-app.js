@@ -143,9 +143,12 @@ window.StudyApp = (function () {
 
   /* ── 듣기 ── */
   const player = () => { const a = window.DdangListen && window.DdangListen.current; return a && a.control && S.d && a.control.ep.date === S.d.date ? a : null; };
+  /* 재생바가 떠 있으면 다른 날 글을 보는 동안에도 그 음원을 계속 다룬다. 지금 보는 날의 글·장과 잇는 일은 player()만 쓴다. */
+  const held = () => { const L = window.DdangListen; return L && L.held ? L.current : null; };
+  const away = () => { const a = held(); return a && S.d && a.control.ep.date !== S.d.date ? a : null; };
   const settled = () => !!(S.d && window.DdangListen && window.DdangListen.ready === S.d.date);
   const isToday = () => !!S.d && S.d.date === today();
-  const noAudio = () => !settled() ? '음원을 불러오는 중입니다' : window.DdangListen.failed ? '연결이 고르지 않아 음원을 확인하지 못했습니다' : isToday() ? '오늘 음원은 아직 올라오지 않았습니다. 올라오면 저절로 나타납니다' : '이 날은 음원이 없습니다';
+  const noAudio = () => away() ? koDate(away().control.ep.date) + ' 음원을 듣고 있습니다. 재생바를 닫으면 이 날 음원이 나옵니다' : !settled() ? '음원을 불러오는 중입니다' : window.DdangListen.failed ? '연결이 고르지 않아 음원을 확인하지 못했습니다' : isToday() ? '오늘 음원은 아직 올라오지 않았습니다. 올라오면 저절로 나타납니다' : '이 날은 음원이 없습니다';
   const waiting = () => settled() && !player() && !window.DdangListen.failed && isToday();
   const playing = a => !!a && !a.audio.paused, started = a => !!a && !a.control.idle();
   const rateTxt = v => (Number.isInteger(v) ? v.toFixed(1) : String(v)) + '배';
@@ -405,14 +408,13 @@ window.StudyApp = (function () {
   const shownView = () => S.view === 'read' && PC.matches ? 'today' : S.view;
   function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
   function miniHTML() {
-    const a = player(); if (!a || !(started(a) || playing(a)) || miniOff) return ''; const ct = a.control, c = nowOf(a), tot = ct.total(), on = playing(a);
-    return `<button type="button" class="mn-p tap" data-act="play" aria-label="${on ? '일시정지' : '재생'}">${ic(on ? 'pause' : 'play')}</button><a class="mn-x tap" href="#listen" aria-label="목차 열기"><small><span class="num" data-mt>${C.clock(ct.at())}${tot ? ' / ' + C.clock(tot) : ''}</span>${c.label ? ' · ' + esc(c.label) : ''}</small><b>${nb(c.title)}</b></a>
-    <span class="mn-c"><button type="button" class="mn-s tap" data-act="pl-skip" data-d="-10" aria-label="10초 뒤로"><span class="num">−10</span></button><button type="button" class="mn-s tap" data-act="pl-skip" data-d="10" aria-label="10초 앞으로"><span class="num">+10</span></button><button type="button" class="mn-s tap" data-act="pl-rate-next" aria-label="재생 속도"><span class="num">${rateTxt(ct.rate())}</span></button></span><button type="button" class="mn-s mn-close tap" data-act="pl-close" aria-label="멈추고 닫기">${ic('x')}</button>
-    <i class="mn-b"><u data-mb style="width:${tot ? ct.at() / tot * 100 : 0}%"></u></i>`;
+    const a = held(); if (!a) return ''; const ct = a.control, c = nowOf(a), tot = ct.total(), on = playing(a);
+    return `<button type="button" class="mn-p tap" data-act="play" aria-label="${on ? '일시정지' : '재생'}">${ic(on ? 'pause' : 'play')}</button><button type="button" class="mn-x tap" data-act="pl-list" aria-haspopup="dialog" aria-label="목록 열기"><small><span class="num" data-mt>${C.clock(ct.at())}${tot ? ' / ' + C.clock(tot) : ''}</span>${c.label ? `<span class="mn-l"> · ${esc(c.label)}</span>` : ''}</small><b>${nb(c.title)}</b></button>
+    <span class="mn-c"><button type="button" class="mn-s tap" data-act="pl-skip" data-d="-10" aria-label="10초 뒤로"><span class="num">−10</span></button><button type="button" class="mn-s tap" data-act="pl-skip" data-d="10" aria-label="10초 앞으로"><span class="num">+10</span></button>${a.chs.length ? `<button type="button" class="mn-s tap" data-act="pl-jump-next" aria-label="다음 꼭지">${ic('next')}</button>` : ''}<button type="button" class="mn-s tap" data-act="pl-rate-next" aria-label="재생 속도"><span class="num">${rateTxt(ct.rate())}</span></button></span><button type="button" class="mn-s mn-close tap" data-act="pl-close" aria-label="멈추고 닫기">${ic('x')}</button>
+    <div class="pl-seekw" style="--p:${tot ? ct.at() / tot : 0}"><i class="pl-marks" aria-hidden="true">${window.DdangListen.marks(a)}</i><input type="range" class="pl-mini-seek" data-mr min="0" max="${Math.max(1, Math.round(tot))}" step="1" value="${Math.round(ct.at())}" aria-label="재생 위치"${tot ? '' : ' disabled'}></div>`;
   }
-  let miniOff = false;
   function paintChrome() {
-    const v = shownView(), ds = CAL.selectedDate, tab = S.view === 'read' ? 'today' : v, m = $('#mini'), mh = miniHTML();
+    const v = shownView(), ds = CAL.selectedDate, tab = S.view === 'read' ? 'today' : v, mh = miniHTML();
     $('#tabbar').innerHTML = NAV.map(([k, t, h]) => `<a class="tap" href="${h}" data-act="nav" data-v="${k}"${tab === k ? ' aria-current="page"' : ''}>${ic(k)}${t}</a>`).join('');
     $('#rail').innerHTML = `<a class="brand tap" href="./" data-act="home" aria-label="땡이네 공부 최신 글" data-f="brand"><img src="${ICON}" alt="" width="40" height="40"><span>땡이네 공부</span></a>
       <div class="r-nav">${NAV.map(([k, t, h]) => `<a class="tap" href="${h}" data-act="nav" data-v="${k}"${tab === k ? ' aria-current="page"' : ''}>${ic(k)}${t}</a>`).join('')}</div>
@@ -420,14 +422,13 @@ window.StudyApp = (function () {
       ${navigator.onLine === false ? `<p class="r-net" data-f="net">${ic('off')}<span>오프라인 · 저장된 글</span></p>` : ''}
       <div class="r-mini" id="rmini">${mh}</div>
       <div class="r-set"><button type="button" class="tap" data-act="dark" aria-pressed="${ui.dark}">${ic('moon')}어두운 화면</button><button type="button" class="tap" data-act="big" aria-pressed="${ui.big}">${ic('big')}글자 크게</button></div>`;
-    m.hidden = !mh || v === 'listen'; m.innerHTML = m.hidden ? '' : mh; document.body.classList.toggle('has-mini', !m.hidden);
   }
   function theme() { root.classList.toggle('dark', ui.dark); root.classList.toggle('big', ui.big); const m = $('meta[name=theme-color]'); if (m) m.content = ui.dark ? '#5C42C8' : '#6A4DE8'; }
-  const focusKey = el => { if (!el || !el.dataset || !el.dataset.act || !el.closest('#shell')) return ''; const box = el.closest('#pane,#rail,#tabbar,#mini,#main'); return '#' + box.id + ' ' + Object.keys(el.dataset).filter(k => k !== 'f').map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join(''); };
+  const focusKey = el => { if (!el || !el.dataset || !el.dataset.act || !el.closest('#shell')) return ''; const box = el.closest('#pane,#rail,#tabbar,#main'); return '#' + box.id + ' ' + Object.keys(el.dataset).filter(k => k !== 'f').map(k => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join(''); };
   function draw(o) {
     o = o || {}; const main = $('#main'), pane = $('#pane'), pt = pane ? pane.scrollTop : 0, y = scrollY, fk = focusKey(document.activeElement);
     let v = shownView(); const h = (S.d || v === 'more' || (v === 'days' && S.calM >= 0)) ? VIEW[v]() : waitHTML();
-    main.className = 'main v-' + v; main.innerHTML = h; main.setAttribute('aria-busy', String(S.busy)); paintChrome();
+    main.className = 'main v-' + v + (v === 'listen' && player() ? ' has-pl' : ''); main.innerHTML = h; main.setAttribute('aria-busy', String(S.busy)); paintChrome();
     document.title = (v === 'read' && cur() ? cur().title + ' · ' : '') + '땡이네 공부 · 의학 심화 학습';
     const np = $('#pane'); if (np && !o.paneTop) np.scrollTop = pt;
     if (o.top) scrollTo(0, 0); else if (o.keep) scrollTo(0, y);
@@ -495,26 +496,28 @@ window.StudyApp = (function () {
   /* ── 듣기 화면 갱신(재생 중에는 글자와 막대만 바꾼다) ── */
   let seeking = false, lastCh = -2, wired = null;
   function tick() {
-    const a = player(); if (!a) return; const ct = a.control, at = ct.at(), tot = ct.total(), ch = ct.legacy ? ct.current() : ct.chapter();
+    const a = held() || player(); if (!a) return; const ct = a.control, at = ct.at(), tot = ct.total(), ch = ct.legacy ? ct.current() : ct.chapter();
     if (ch !== lastCh) { lastCh = ch; return repaintListen(); }
-    $$('[data-mt]').forEach(el => { el.textContent = C.clock(at) + (tot ? ' / ' + C.clock(tot) : ''); }); $$('[data-mb]').forEach(el => { el.style.width = (tot ? at / tot * 100 : 0) + '%'; });
-    const r = $('#lpRange'); if (r && !seeking) { r.value = Math.round(at); $('#lpBar').style.width = (tot ? at / tot * 100 : 0) + '%'; $('#lpT').textContent = C.clock(at); }
+    $$('[data-mt]').forEach(el => { el.textContent = C.clock(at) + (tot ? ' / ' + C.clock(tot) : ''); }); $$('[data-mr]').forEach(el => { if (seeking) return; el.value = Math.round(at); el.parentNode.style.setProperty('--p', tot ? at / tot : 0); });
+    const r = $('#lpRange'); if (r && !seeking && a === player()) { r.value = Math.round(at); $('#lpBar').style.width = (tot ? at / tot * 100 : 0) + '%'; $('#lpT').textContent = C.clock(at); }
   }
   function repaintListen() {
     if (!S.d || S.busy) return; if (seeking) return; if (S.view === 'listen') return draw({ keep: true });
     const b = $('#lband'); if (b) b.outerHTML = listenBand(); const il = $('#itemListen'); if (il && cur()) il.innerHTML = itemListen(cur()); const hp = $('#heroPlay'), hi = hp && items().find(x => x.id === hp.dataset.id); if (hi) hp.outerHTML = heroPlay(hi); paintChrome();
   }
   document.addEventListener('ddang-listen-change', () => {
-    const a = window.DdangListen && window.DdangListen.current; lastCh = -2; miniOff = false;
+    const a = window.DdangListen && window.DdangListen.current; lastCh = -2;
     if (a && a !== wired) { wired = a; const re = () => { if (wired === a) repaintListen(); };
-      a.audio.addEventListener('play', () => { miniOff = false; re(); }); a.audio.addEventListener('pause', re); a.audio.addEventListener('ended', re); a.audio.addEventListener('loadedmetadata', re); a.audio.addEventListener('timeupdate', () => { if (wired === a) tick(); });
+      a.audio.addEventListener('play', re); a.audio.addEventListener('ratechange', re); a.audio.addEventListener('pause', re); a.audio.addEventListener('ended', re); a.audio.addEventListener('loadedmetadata', re); a.audio.addEventListener('timeupdate', () => { if (wired === a) tick(); });
       a.audio.addEventListener('error', () => { if (wired === a && a.audio.getAttribute('src')) { if (wanted) toast('음원을 불러오지 못했습니다. 연결을 확인해 주세요'); wanted = false; re(); } }); }
     repaintListen();
   });
   let wanted = false;
-  const need = f => (a, e) => { const p = player(); if (!p) return toast(noAudio()); wanted = true; if (p.audio.error && !p.control.legacy) p.audio.load(); f(p, a, e); };
+  const need = (f, any) => (a, e) => { const p = (any && held()) || player(); if (!p) return toast(noAudio()); wanted = true; if (p.audio.error && !p.control.legacy) p.audio.load(); f(p, a, e); };
+  document.addEventListener('input', e => { const r = e.target; if (!r.matches || !r.matches('[data-mr]')) return; const a = held(); if (!a) return; seeking = true; const t = a.control.total(); r.parentNode.style.setProperty('--p', t ? r.value / t : 0); $$('[data-mt]').forEach(el => { el.textContent = C.clock(+r.value) + ' / ' + C.clock(t); }); });
+  document.addEventListener('change', e => { const r = e.target; if (!r.matches || !r.matches('[data-mr]')) return; seeking = false; const a = held(); if (a) a.control.seek(window.DdangListen.dropAt(r, a.chs), playing(a)); tick(); });
   document.addEventListener('input', e => { if (e.target.id !== 'lpRange') return; seeking = true; const a = player(), t = a.control.total(); $('#lpT').textContent = C.clock(+e.target.value); $('#lpBar').style.width = (t ? e.target.value / t * 100 : 0) + '%'; });
-  document.addEventListener('change', e => { if (e.target.id !== 'lpRange') return; seeking = false; const a = player(); if (a) a.control.seek(+e.target.value, playing(a)); tick(); });
+  document.addEventListener('change', e => { if (e.target.id !== 'lpRange') return; seeking = false; const a = player(); if (a) a.control.seek(window.DdangListen.dropAt(e.target, a.chs), playing(a)); tick(); });
 
   /* ── 누르기 ── */
   const flip = (o, k) => { o[k] = !o[k]; draw({ keep: true }); };
@@ -536,13 +539,13 @@ window.StudyApp = (function () {
     refresh: async () => { S.checking = true; draw({ keep: true }); const had = latest(); await StudyApp.recheck().catch(() => {}); S.checking = false; const l = latest();
       if (l && (l !== had || !S.d)) { landing = 'today'; loadAndRender(l, { history: true }); } else { draw({ keep: true }); toast(navigator.onLine === false ? '연결이 없어 확인하지 못했습니다' : l ? koDate(l) + ' 글이 최신입니다' : '날짜 목록을 받지 못했습니다'); } },
     collab: a => { S.cth[a.dataset.i] = !cOpen(a.dataset.i); paintCollab(); }, 'collab-re': () => loadCollab(true),
-    play: need(p => { const r = p.control.resumeAt ? p.control.resumeAt() : 0; if (r) p.control.resume(); else p.control.toggle(); }),
+    play: need(p => { const r = p.control.resumeAt ? p.control.resumeAt() : 0; if (r) p.control.resume(); else p.control.toggle(); }, true),
     'play-item': need((p, a) => { const k = C.chapterIndex(p.chs, a.dataset.id); if (k >= 0) p.control.playChapter(k); else toast('이 글의 음원은 아직 없습니다'); }),
     'pl-ch': need((p, a) => { const i = +a.dataset.i; if (started(p) && p.control.chapter() === i) p.control.toggle(); else p.control.playChapter(i); }),
     'pl-group': need((p, a) => p.control.playGroup(a.dataset.k)), 'pl-clip': need((p, a) => p.control.play(a.dataset.k)),
-    'pl-prev': need(p => { p.control.prev(); repaintListen(); }), 'pl-next': need(p => { p.control.next(); repaintListen(); }), 'pl-skip': need((p, a) => { p.control.seek(p.control.at() + +a.dataset.d, playing(p)); tick(); }),
-    'pl-rate': need((p, a) => { p.control.setRate(+a.dataset.r); repaintListen(); }), 'pl-rate-next': need(p => { const r = p.control.rates; p.control.setRate(r[(r.indexOf(p.control.rate()) + 1) % r.length]); repaintListen(); }),
-    'pl-only': need(p => { p.control.setOnly(!p.control.only()); repaintListen(); }), 'pl-close': need(p => { p.audio.pause(); miniOff = true; repaintListen(); }), 'pl-resume': need(p => p.control.resume()),
+    'pl-prev': need(p => { p.control.prev(); repaintListen(); }), 'pl-next': need(p => { p.control.next(); repaintListen(); }), 'pl-skip': need((p, a) => { p.control.seek(p.control.at() + +a.dataset.d, playing(p)); tick(); }, true), 'pl-jump-next': need(p => { p.control.next(); repaintListen(); }, true), 'pl-list': () => window.DdangListen.openList(),
+    'pl-rate': need((p, a) => { p.control.setRate(+a.dataset.r); repaintListen(); }), 'pl-rate-next': need(p => { const r = p.control.rates; p.control.setRate(r[(r.indexOf(p.control.rate()) + 1) % r.length]); repaintListen(); }, true),
+    'pl-only': need(p => { p.control.setOnly(!p.control.only()); repaintListen(); }), 'pl-close': () => { window.DdangListen.close(); repaintListen(); }, 'pl-resume': need(p => p.control.resume()),
     'listen-retry': () => { window.DdangListen.retry(); toast('음원을 다시 확인합니다'); }
   };
   document.addEventListener('click', e => {

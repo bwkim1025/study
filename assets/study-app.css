@@ -63,7 +63,7 @@ html.dark{
 body{min-height:100dvh}
 .skip{position:fixed;top:-5rem;left:1rem;z-index:99;background:var(--card);color:var(--ink);padding:.7rem 1rem;border-radius:.6rem}.skip:focus{top:.7rem}
 .app{min-height:100dvh;padding-bottom:calc(var(--bot) + var(--mini))}
-body.has-mini{--mini:3.9rem}
+body.pl-on{--mini:5.2rem}body:has(.has-pl){--mini:0rem}
 .rail{display:none}.main{min-width:0;outline:0}
 .i{width:1.25rem;height:1.25rem;flex:none}
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);padding:var(--gap) var(--edge)}
@@ -382,12 +382,10 @@ code{font-size:.92em;background:var(--chip);padding:.05rem .3rem;border-radius:.
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);box-shadow:0 -.06rem 0 var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{display:grid;justify-items:center;align-content:center;gap:.12rem;height:3.6rem;font-size:.6875rem;font-weight:680;color:var(--ink-3);white-space:nowrap}
 .tabbar a[aria-current]{color:var(--accent)}.tabbar .i{width:1.4rem;height:1.4rem}
-.mini{position:fixed;left:var(--edge);right:var(--edge);bottom:calc(var(--bot) + .4rem);z-index:41;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;align-items:center;gap:.1rem;height:3.3rem;padding:0 .35rem 0 .4rem;border-radius:1.2rem;background:var(--ink);color:var(--card);box-shadow:0 .5rem 1.4rem rgba(20,10,60,.3);overflow:hidden}
 .mn-p{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:50%;background:var(--accent-2);color:#fff}
 .mn-x{display:grid;min-width:0;padding:0 .45rem;line-height:1.3}.mn-x small{font-size:.6875rem;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-x b{font-size:.8125rem;font-weight:720;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn-t{font-size:.75rem;font-weight:650;opacity:.8;padding-right:.15rem}
 .mn-s{display:grid;place-items:center;min-width:2.3rem;height:2.75rem;font-size:.75rem;font-weight:760;white-space:nowrap}.mn-s .i{width:1.1rem;height:1.1rem}
-.mn-b{position:absolute;left:0;right:0;bottom:0;height:.16rem;background:rgba(128,128,128,.35)}.mn-b u{display:block;height:100%;background:var(--accent-2)}
 .toast{bottom:calc(var(--bot) + var(--mini) + 1rem)}
 
 /* ── 넓은 휴대폰·태블릿 ── */
@@ -410,9 +408,9 @@ code{font-size:.92em;background:var(--chip);padding:.05rem .3rem;border-radius:.
 /* ── PC: 왼쪽 길잡이, 본문은 화면 끝까지 ── */
 @media (min-width:1100px){
   :root{--bot:0rem}
-  body.has-mini{--mini:0rem}
+  body.pl-on{--mini:0rem}
   .app{display:grid;grid-template-columns:13rem minmax(0,1fr);padding-bottom:0}
-  .tabbar,.mini{display:none!important}
+  .tabbar{display:none!important}
   .rail{display:flex;flex-direction:column;gap:1.4rem;position:sticky;top:0;height:100dvh;padding:1.4rem .9rem 1.1rem;background:var(--rail);color:#fff;overflow-y:auto;scrollbar-width:none}
   .rail::-webkit-scrollbar{display:none}
   .rail .brand{margin:0 0 0 .35rem;font-size:1.125rem}.rail .brand img{width:2.4rem;height:2.4rem;border-radius:.7rem}
@@ -542,7 +540,7 @@ html.dark .content-visual .cv1-no{color:#17132B}
 .chs .ch-r{display:grid;place-items:center}
 .pill .num{font-size:.8em;opacity:.8}
 /* 작은 재생기 */
-.mini{grid-template-columns:auto minmax(0,1fr) auto auto}.mn-c{display:flex}.mn-c .mn-s{min-width:2.15rem}
+.mn-c{display:flex}.mn-c .mn-s{min-width:2.15rem}
 .mn-x b{line-height:1.35}
 html.dark .btn.g{color:#fff}html.dark .btn.o{color:var(--ink)}html.dark .btn.w{color:#3A2396}
 /* 협의실 */
@@ -569,16 +567,19 @@ html.dark .btn.g{color:#fff}html.dark .btn.o{color:var(--ink)}html.dark .btn.w{c
   .r-day .btn{justify-self:start;margin-top:.6rem;height:2.4rem}
   .r-mini{grid-template-columns:auto minmax(0,1fr) auto}
   .r-mini .mn-s:not([data-act="pl-close"]){display:grid}
-  .r-mini .mn-c{grid-column:1/-1;grid-row:2;justify-content:space-around}
-  .r-mini .mn-x small{white-space:normal;overflow-wrap:normal;word-break:keep-all}.r-mini .mn-x b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-  .r-mini .mn-close{grid-column:3;grid-row:1}
+  .r-mini .mn-c{grid-column:1/3;grid-row:2;justify-content:space-around}
+  .r-mini .mn-x b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .r-mini .mn-close{grid-column:3;grid-row:2}.r-mini .mn-x{grid-column:2/-1;padding-right:0}
   .two-l .grid.n1,.two-l .grid.n2,.two-l .grid.n3{grid-template-columns:minmax(0,1fr)}
   .split{min-height:calc(100dvh - 18rem)}
   @container (min-width:46rem){.h-in.nofig{display:block}.two-l .grid.n2,.two-l .grid.n3{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}}
   @container (min-width:60rem){.pane .rd-b>.rd-m{grid-column:1;min-width:0}.pane .rd-m>.toc{display:none}}
 }
 /* 재생기 원본(자료·소리 담당)은 화면에 두지 않는다 */
-html:not(.study-plain) .pl-mini{display:none!important}
+/* 듣기 화면에는 큰 재생기가 있고, PC에서는 길잡이 안의 작은 재생기가 있어 떠 있는 재생바를 겹쳐 두지 않는다 */
+html:not(.study-plain) body:has(.has-pl) .pl-mini{display:none!important}
+@media (min-width:1100px){html:not(.study-plain) .pl-mini{display:none!important}}
+.mn-x{text-align:left}.r-mini .pl-seekw{grid-column:1/-1;grid-row:3;margin:.1rem .4rem -.2rem;--b:#101a33}.r-mini .mn-l{display:none}
 /* ── 새 화면을 못 쓸 때의 목록 화면(첫 스크립트가 그린 것) ── */
 html.study-plain #engine{max-width:52rem;margin:0 auto;padding:1rem 1.25rem 3rem;line-height:1.75}
 .study-plain #engine :is(h1,h2,h3,h4){margin:1.2rem 0 .5rem}.study-plain #engine p{margin:.6rem 0}.study-plain #engine :is(ul,ol){padding-left:1.3rem;list-style:revert}
